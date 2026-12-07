@@ -7,6 +7,9 @@ class UserModel {
   final String? domisili;
   final String? role;
   final String? fotoProfil;
+  final String? nik;
+  final String statusVerifikasiKtp;
+  final String? alasanPenolakanKtp;
 
   UserModel({
     this.id,
@@ -16,6 +19,9 @@ class UserModel {
     this.domisili,
     this.role,
     this.fotoProfil,
+    this.nik,
+    this.statusVerifikasiKtp = 'belum',
+    this.alasanPenolakanKtp,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
@@ -27,6 +33,10 @@ class UserModel {
       domisili: json['domisili']?.toString(),
       role: json['role']?.toString(),
       fotoProfil: json['foto_profil']?.toString(),
+      nik: json['nik']?.toString(),
+      statusVerifikasiKtp:
+          json['status_verifikasi_ktp']?.toString() ?? 'belum',
+      alasanPenolakanKtp: json['alasan_penolakan_ktp']?.toString(),
     );
   }
 
@@ -39,6 +49,9 @@ class UserModel {
       'domisili': domisili,
       'role': role,
       'foto_profil': fotoProfil,
+      'nik': nik,
+      'status_verifikasi_ktp': statusVerifikasiKtp,
+      'alasan_penolakan_ktp': alasanPenolakanKtp,
     };
   }
 }

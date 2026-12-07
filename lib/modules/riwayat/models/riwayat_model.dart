@@ -2,6 +2,7 @@
 class RiwayatModel {
   final int id;
   final int? pekerjaanId;
+  final int? ptId;
   final String posisi;
   final String perusahaan;
   final String status;
@@ -14,6 +15,7 @@ class RiwayatModel {
   const RiwayatModel({
     required this.id,
     this.pekerjaanId,
+    this.ptId,
     required this.posisi,
     required this.perusahaan,
     required this.status,
@@ -28,6 +30,7 @@ class RiwayatModel {
     return RiwayatModel(
       id: int.tryParse(json['id'].toString()) ?? 0,
       pekerjaanId: int.tryParse('${json['pekerjaan_id'] ?? ''}'),
+      ptId: int.tryParse('${json['pt_id'] ?? ''}'),
       posisi: json['posisi']?.toString() ?? 'Lowongan',
       perusahaan: json['perusahaan']?.toString() ?? 'Perusahaan',
       status: _normalisasiStatus(json['status']?.toString()),

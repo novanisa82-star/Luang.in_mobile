@@ -22,7 +22,6 @@ class HomeController extends GetxController {
   final isFilterActive = false.obs;
 
   final selectedMinWage = 0.0.obs;
-  final selectedRating = 0.0.obs;
   final selectedType = 'Semua'.obs;
 
   final TextEditingController searchController = TextEditingController();
@@ -79,6 +78,8 @@ class HomeController extends GetxController {
         'id': p.id,
         'user_id': p.userId,
         'nama_pt': p.namaPt,
+        'pt_terverifikasi': p.ptTerverifikasi,
+        'kategori_usaha': p.kategoriUsaha,
         'tag': p.durasi,
         'tagColor': PalleteColor.primaryPurple,
         'tagBg': const Color(0xFFEFE7FE),
@@ -186,7 +187,6 @@ class HomeController extends GetxController {
       final title = gig['title'].toString().toLowerCase();
       final company = gig['nama_pt'].toString().toLowerCase();
       final price = gig['priceValue'] as int;
-      final rating = gig['rating'] as double?;
       final type = gig['type'].toString();
       final time = gig['time'].toString();
 
@@ -213,10 +213,6 @@ class HomeController extends GetxController {
 
       final matchesWage = price >= selectedMinWage.value;
 
-      final matchesRating =
-          selectedRating.value == 0 ||
-          (rating != null && rating >= selectedRating.value);
-
       final matchesType =
           selectedType.value == 'Semua' || type == selectedType.value;
 
@@ -224,7 +220,6 @@ class HomeController extends GetxController {
           matchesJobFilter &&
           matchesCategory &&
           matchesWage &&
-          matchesRating &&
           matchesType;
     }).toList();
   }
@@ -236,18 +231,15 @@ class HomeController extends GetxController {
 
   void applyFilter({
     required double minWage,
-    required double rating,
     required String type,
     String jobTitle = '',
   }) {
     selectedMinWage.value = minWage;
-    selectedRating.value = rating;
     selectedType.value = type;
     jobTitleFilterController.text = jobTitle;
 
     isFilterActive.value =
         minWage > 0 ||
-        rating > 0 ||
         type != 'Semua' ||
         jobTitle.trim().isNotEmpty;
 
@@ -256,7 +248,6 @@ class HomeController extends GetxController {
 
   void resetFilter() {
     selectedMinWage.value = 0;
-    selectedRating.value = 0;
     selectedType.value = 'Semua';
 
     jobTitleFilterController.clear();

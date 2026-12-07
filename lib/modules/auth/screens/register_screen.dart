@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../../utils/app_snackbar.dart';
+import 'package:luang_in/widgets/security_captcha_card.dart';
 import '../controllers/auth_controller.dart';
 import 'login_screen.dart';
 
@@ -122,7 +123,7 @@ class RegisterScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 const Text(
-                                  'Create Your Account',
+                                  'Buat Akun Anda',
                                   style: TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.bold,
@@ -142,10 +143,10 @@ class RegisterScreen extends StatelessWidget {
                                     children: [
                                       TextSpan(
                                         text:
-                                            "We're here to help you reach the peaks\nof learning. ",
+                                            "Kami siap membantu Anda meraih peluang\nkerja terbaik. ",
                                       ),
                                       TextSpan(
-                                        text: 'Are you ready?',
+                                        text: 'Sudah siap?',
                                         style: TextStyle(
                                           fontWeight: FontWeight.w700,
                                           color: Color(0xFF27272A),
@@ -164,7 +165,7 @@ class RegisterScreen extends StatelessWidget {
                                     color: Color(0xFF1E1E2D),
                                   ),
                                   decoration: InputDecoration(
-                                    hintText: 'Enter full name',
+                                    hintText: 'Masukkan nama lengkap',
                                     prefixIcon: const Icon(
                                         Icons.person_2_outlined,
                                         size: 20,
@@ -207,7 +208,7 @@ class RegisterScreen extends StatelessWidget {
                                     color: Color(0xFF1E1E2D),
                                   ),
                                   decoration: InputDecoration(
-                                    hintText: 'Enter email',
+                                    hintText: 'Masukkan email',
                                     prefixIcon: const Icon(
                                       Icons.email_outlined,
                                       size: 20,
@@ -252,7 +253,7 @@ class RegisterScreen extends StatelessWidget {
                                       color: Color(0xFF1E1E2D),
                                     ),
                                     decoration: InputDecoration(
-                                      hintText: 'Enter password',
+                                      hintText: 'Masukkan kata sandi',
                                       prefixIcon: const Icon(
                                         Icons.lock,
                                         size: 20,
@@ -309,7 +310,7 @@ class RegisterScreen extends StatelessWidget {
                                       );
                                     },
                                     child: const Text(
-                                      'Forgot password?',
+                                      'Lupa kata sandi?',
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w600,
@@ -318,7 +319,20 @@ class RegisterScreen extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-                                const SizedBox(height: 24),
+                                const SizedBox(height: 18),
+
+                                // Security CAPTCHA (wajib saat registrasi)
+                                Obx(
+                                  () => SecurityCaptchaCard(
+                                    captchaCode: controller.captchaCode.value,
+                                    textController:
+                                        controller.captchaController,
+                                    isLoading:
+                                        controller.isLoadingCaptcha.value,
+                                    onRefresh: controller.loadCaptcha,
+                                  ),
+                                ),
+                                const SizedBox(height: 22),
 
                                 // Get Started Gradient Button
                                 Obx(
@@ -371,7 +385,7 @@ class RegisterScreen extends StatelessWidget {
                                                       ),
                                                 )
                                               : const Text(
-                                                  'Get Started',
+                                                  'Daftar Sekarang',
                                                   style: TextStyle(
                                                     fontSize: 16,
                                                     fontWeight: FontWeight.w600,
@@ -399,7 +413,7 @@ class RegisterScreen extends StatelessWidget {
                                         horizontal: 14,
                                       ),
                                       child: Text(
-                                        'Sign up with',
+                                        'Atau daftar dengan',
                                         style: TextStyle(
                                           color: Color(0xFF9CA3AF),
                                           fontSize: 12,
@@ -454,7 +468,7 @@ class RegisterScreen extends StatelessWidget {
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     const Text(
-                                      'Already have an account? ',
+                                      'Sudah punya akun? ',
                                       style: TextStyle(
                                         color: Color(0xFF6B7280),
                                         fontSize: 13,
@@ -469,7 +483,7 @@ class RegisterScreen extends StatelessWidget {
                                         }
                                       },
                                       child: const Text(
-                                        'Log In',
+                                        'Masuk',
                                         style: TextStyle(
                                           color: Color(0xFF6B5DE8),
                                           fontWeight: FontWeight.bold,

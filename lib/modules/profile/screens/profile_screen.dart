@@ -3,8 +3,10 @@ import 'package:get/get.dart';
 import 'package:luang_in/modules/profile/controllers/profile_controller.dart';
 import 'package:luang_in/modules/profile/screens/informasi_pribadi_screen.dart';
 import 'package:luang_in/modules/profile/screens/saved_jobs_screen.dart';
+import 'package:luang_in/modules/laporan/screens/laporan_screen.dart';
 import 'package:luang_in/core/services/storage_service.dart';
 import 'package:luang_in/modules/profile/screens/skill_profile_screen.dart';
+import 'package:luang_in/modules/profile/screens/verifikasi_ktp_screen.dart';
 import 'package:luang_in/utils/app_snackbar.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -219,16 +221,29 @@ class ProfileScreen extends StatelessWidget {
                       },
                     ),
                     _menuItem(
-                      icon: Icons.badge_outlined,
-                      title: 'Verifikasi identitas',
-                      subtitle: 'Status verifikasi KTP',
+                      icon: Icons.report_problem_outlined,
+                      title: 'Pengaduan & bantuan',
+                      subtitle: 'Laporkan kendala kerja atau pantau laporan',
                       onTap: () {
-                        AppSnackbar.info(
-                          'Verifikasi Identitas',
-                          'Fitur verifikasi identitas (KTP) sedang dalam tahap pengembangan.',
+                        Get.to(
+                          () => const LaporanScreen(initialTab: 1),
+                          transition: Transition.rightToLeft,
                         );
                       },
-                      last: true,
+                    ),
+                    Obx(
+                      () => _menuItem(
+                        icon: Icons.badge_outlined,
+                        title: 'Verifikasi identitas',
+                        subtitle: controller.ktpStatusLabel,
+                        onTap: () {
+                          Get.to(
+                            () => const VerifikasiKtpScreen(),
+                            transition: Transition.rightToLeft,
+                          );
+                        },
+                        last: true,
+                      ),
                     ),
                   ],
                 ),
@@ -239,53 +254,16 @@ class ProfileScreen extends StatelessWidget {
 
                 _menuCard(
                   children: [
-                    Obx(
-                      () => Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 15,
-                          vertical: 12,
-                        ),
-                        child: Row(
-                          children: [
-                            _menuIcon(Icons.notifications_none_rounded),
-                            const SizedBox(width: 12),
-                            const Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Notifikasi',
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                      color: Color(0xFF302B40),
-                                    ),
-                                  ),
-                                  SizedBox(height: 3),
-                                  Text(
-                                    'Info lamaran dan pekerjaan',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      color: Color(0xFF9994A5),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Switch.adaptive(
-                              value: controller.pushNotifications.value,
-                              activeColor: const Color(0xFF8833E6),
-                              onChanged: controller.toggleNotifications,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
                     _menuItem(
                       icon: Icons.help_outline_rounded,
                       title: 'Pusat bantuan',
                       subtitle: 'Bantuan dan pertanyaan umum',
-                      onTap: () {},
+                      onTap: () {
+                        Get.to(
+                          () => const LaporanScreen(initialTab: 1),
+                          transition: Transition.rightToLeft,
+                        );
+                      },
                       last: true,
                     ),
                   ],

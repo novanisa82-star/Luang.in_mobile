@@ -479,35 +479,42 @@ class DetailScreen extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 7,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        const Icon(
-                                          Icons.timer_outlined,
-                                          color: PalleteColor.primaryPurple,
-                                          size: 17,
-                                        ),
-                                        const SizedBox(width: 5),
-                                        Text(
-                                          currentJob.durasi.isNotEmpty
-                                              ? currentJob.durasi
-                                              : 'Fleksibel',
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.w700,
-                                            fontSize: 12,
-                                            color: PalleteColor.textDark,
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 7,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const Icon(
+                                            Icons.timer_outlined,
+                                            color: PalleteColor.primaryPurple,
+                                            size: 16,
                                           ),
-                                        ),
-                                      ],
+                                          const SizedBox(width: 5),
+                                          Flexible(
+                                            child: Text(
+                                              currentJob.durasi.isNotEmpty
+                                                  ? currentJob.durasi
+                                                  : 'Fleksibel',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.w700,
+                                                fontSize: 12,
+                                                color: PalleteColor.textDark,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -773,9 +780,9 @@ class DetailScreen extends StatelessWidget {
                                         ),
 
                                         Positioned(
-                                          left: 12,
-                                          right: 12,
-                                          bottom: 12,
+                                          left: 10,
+                                          right: 10,
+                                          bottom: 10,
                                           child: Row(
                                             children: [
                                               Expanded(
@@ -784,10 +791,14 @@ class DetailScreen extends StatelessWidget {
                                                       .openGoogleMaps(),
                                                   icon: const Icon(
                                                     Icons.map_outlined,
-                                                    size: 18,
+                                                    size: 16,
                                                   ),
-                                                  label: const Text(
-                                                    'Lihat Lokasi',
+                                                  label: const FittedBox(
+                                                    fit: BoxFit.scaleDown,
+                                                    child: Text(
+                                                      'Lihat Lokasi',
+                                                      maxLines: 1,
+                                                    ),
                                                   ),
                                                   style: OutlinedButton.styleFrom(
                                                     backgroundColor:
@@ -802,7 +813,8 @@ class DetailScreen extends StatelessWidget {
                                                     ),
                                                     padding:
                                                         const EdgeInsets.symmetric(
-                                                          vertical: 12,
+                                                          horizontal: 8,
+                                                          vertical: 11,
                                                         ),
                                                   ),
                                                 ),
@@ -816,10 +828,14 @@ class DetailScreen extends StatelessWidget {
                                                       ),
                                                   icon: const Icon(
                                                     Icons.navigation_rounded,
-                                                    size: 18,
+                                                    size: 16,
                                                   ),
-                                                  label: const Text(
-                                                    'Petunjuk Arah',
+                                                  label: const FittedBox(
+                                                    fit: BoxFit.scaleDown,
+                                                    child: Text(
+                                                      'Petunjuk Arah',
+                                                      maxLines: 1,
+                                                    ),
                                                   ),
                                                   style: ElevatedButton.styleFrom(
                                                     backgroundColor:
@@ -829,7 +845,8 @@ class DetailScreen extends StatelessWidget {
                                                         Colors.white,
                                                     padding:
                                                         const EdgeInsets.symmetric(
-                                                          vertical: 12,
+                                                          horizontal: 8,
+                                                          vertical: 11,
                                                         ),
                                                   ),
                                                 ),

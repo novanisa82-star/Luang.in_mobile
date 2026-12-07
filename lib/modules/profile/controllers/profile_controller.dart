@@ -17,17 +17,22 @@ class ProfileController extends GetxController {
   final userWhatsapp = ''.obs;
   final userDomisili = ''.obs;
   final fotoProfil = ''.obs;
+  final nik = ''.obs;
+  final statusVerifikasiKtp = 'belum'.obs;
+  final alasanPenolakanKtp = ''.obs;
 
   final isLoading = false.obs;
   final isUploadingPhoto = false.obs;
+  final isUploadingKtp = false.obs;
   final isSaving = false.obs;
   final isChangingPassword = false.obs;
 
-  final pushNotifications = true.obs;
+  final selectedKtpPath = RxnString();
 
   final nameController = TextEditingController();
   final whatsappController = TextEditingController();
   final domisiliController = TextEditingController();
+  final nikController = TextEditingController();
 
   final currentPasswordController = TextEditingController();
   final newPasswordController = TextEditingController();
@@ -44,6 +49,7 @@ class ProfileController extends GetxController {
     nameController.dispose();
     whatsappController.dispose();
     domisiliController.dispose();
+    nikController.dispose();
     currentPasswordController.dispose();
     newPasswordController.dispose();
     confirmPasswordController.dispose();
@@ -80,10 +86,95 @@ class ProfileController extends GetxController {
     userWhatsapp.value = data.whatsapp ?? '';
     userDomisili.value = data.domisili ?? '';
     fotoProfil.value = data.fotoProfil ?? '';
+    nik.value = data.nik ?? '';
+    statusVerifikasiKtp.value = data.statusVerifikasiKtp;
+    alasanPenolakanKtp.value = data.alasanPenolakanKtp ?? '';
 
     nameController.text = data.name;
     whatsappController.text = data.whatsapp ?? '';
     domisiliController.text = data.domisili ?? '';
+    if (nikController.text.isEmpty && (data.nik ?? '').isNotEmpty) {
+      nikController.text = data.nik!;
+    }
+  }
+
+  String get ktpStatusLabel {
+    switch (statusVerifikasiKtp.value.toLowerCase()) {
+      case 'terverifikasi':
+        return 'Terverifikasi';
+      case 'menunggu':
+        return 'Menunggu verifikasi';
+      case 'ditolak':
+        return 'Ditolak - unggah ulang';
+      default:
+        return 'Belum diverifikasi';
+    }
+  }
+
+  Future<void> pickKtpImage(ImageSource source) async {
+    try {
+      final pickedFile = await imagePicker.pickImage(
+        source: source,
+        imageQuality: 85,
+        maxWidth: 1600,
+        maxHeight: 1600,
+      );
+      if (pickedFile != null) {
+        selectedKtpPath.value = pickedFile.path;
+      }
+    } catch (e) {
+      AppSnackbar.showError(
+        e,
+        title: 'Gagal Memilih Foto',
+        defaultMessage: 'Tidak dapat memilih foto KTP.',
+      );
+    }
+  }
+
+  Future<bool> submitKtpVerification() async {
+    final cleanNik = nikController.text.trim();
+    if (!RegExp(r'^\d{16}$').hasMatch(cleanNik)) {
+      AppSnackbar.warning('Perhatian', 'NIK harus terdiri dari 16 digit angka.');
+      return false;
+    }
+    if (selectedKtpPath.value == null || selectedKtpPath.value!.isEmpty) {
+      AppSnackbar.warning('Perhatian', 'Silakan pilih foto KTP terlebih dahulu.');
+      return false;
+    }
+
+    try {
+      isUploadingKtp.value = true;
+      final response = await apiService.postMultipartAuthenticated(
+        ApiConfig.ktp,
+        fields: {'nik': cleanNik},
+        filePath: selectedKtpPath.value,
+        fileFieldName: 'foto_ktp',
+      );
+
+      final data = response['user'];
+      if (data is Map<String, dynamic>) {
+        _setUser(UserModel.fromJson(data));
+      } else {
+        await loadProfile();
+      }
+      selectedKtpPath.value = null;
+
+      AppSnackbar.success(
+        'KTP Terkirim',
+        response['message']?.toString() ??
+            'Dokumen KTP berhasil dikirim dan menunggu verifikasi.',
+      );
+      return true;
+    } catch (e) {
+      AppSnackbar.showError(
+        e,
+        title: 'Gagal Mengirim KTP',
+        defaultMessage: 'Tidak dapat mengunggah dokumen KTP. Silakan coba lagi.',
+      );
+      return false;
+    } finally {
+      isUploadingKtp.value = false;
+    }
   }
 
   String get initials {
@@ -316,9 +407,5 @@ class ProfileController extends GetxController {
     } finally {
       isChangingPassword.value = false;
     }
-  }
-
-  void toggleNotifications(bool value) {
-    pushNotifications.value = value;
   }
 }

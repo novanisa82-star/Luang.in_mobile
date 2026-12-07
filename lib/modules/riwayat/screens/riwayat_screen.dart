@@ -5,6 +5,8 @@ import 'package:google_fonts/google_fonts.dart';
 import '../models/riwayat_model.dart';
 import '../controllers/riwayat_controller.dart';
 import 'detail_riwayat_screen.dart';
+import 'package:luang_in/modules/home/screens/detail_screen.dart';
+import 'package:luang_in/modules/laporan/screens/laporan_screen.dart';
 import 'package:luang_in/utils/app_snackbar.dart';
 import 'package:luang_in/utils/pallete_color.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -47,103 +49,109 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
       child: Scaffold(
         backgroundColor: _background,
         body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildHeader()
-                  .animate()
-                  .fadeIn(duration: 350.ms)
-                  .slideY(begin: -0.05, end: 0),
-
-              const SizedBox(height: 22),
-
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Obx(() => _buildSummary()),
-              ).animate().fadeIn(delay: 100.ms, duration: 400.ms),
-
-              const SizedBox(height: 27),
-
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 22),
-                child: Row(
-                  children: [
-                    const Expanded(
-                      child: Text(
-                        'Daftar lamaran',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: _dark,
-                          letterSpacing: -0.5,
-                        ),
-                      ),
-                    ),
-                    Obx(
-                      () => Text(
-                        '${controller.jumlahSemua} lamaran',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: _muted,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+          child: RefreshIndicator(
+            color: _purple,
+            backgroundColor: Colors.white,
+            onRefresh: controller.muatUlang,
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics(),
               ),
-
-              const SizedBox(height: 15),
-
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Obx(
-                  () => Row(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildTab('Semua', controller.jumlahSemua, 0),
-                      const SizedBox(width: 8),
-                      _buildTab('Aktif', controller.jumlahAktif, 1),
-                      const SizedBox(width: 8),
-                      _buildTab('Selesai', controller.jumlahSelesai, 2),
+                      _buildHeader()
+                          .animate()
+                          .fadeIn(duration: 350.ms)
+                          .slideY(begin: -0.05, end: 0),
+                      const SizedBox(height: 14),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Obx(() => _buildSummary()),
+                      ).animate().fadeIn(delay: 100.ms, duration: 400.ms),
+                      const SizedBox(height: 18),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 22),
+                        child: Row(
+                          children: [
+                            const Expanded(
+                              child: Text(
+                                'Daftar lamaran',
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800,
+                                  color: _dark,
+                                  letterSpacing: -0.4,
+                                ),
+                              ),
+                            ),
+                            Obx(
+                              () => Text(
+                                '${controller.jumlahSemua} lamaran',
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: _muted,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Obx(
+                          () => Row(
+                            children: [
+                              _buildTab('Semua', controller.jumlahSemua, 0),
+                              const SizedBox(width: 8),
+                              _buildTab('Aktif', controller.jumlahAktif, 1),
+                              const SizedBox(width: 8),
+                              _buildTab('Selesai', controller.jumlahSelesai, 2),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
                     ],
                   ),
                 ),
-              ),
-
-              const SizedBox(height: 16),
-
-              Expanded(
-                child: Obx(() {
+                Obx(() {
                   if (controller.isLoading.value) {
-                    return const Center(
-                      child: CircularProgressIndicator(
-                        color: _purple,
-                        strokeWidth: 2.5,
+                    return const SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(
+                        child: CircularProgressIndicator(
+                          color: _purple,
+                          strokeWidth: 2.5,
+                        ),
                       ),
                     );
                   }
 
                   if (controller.errorMessage.value.isNotEmpty) {
-                    return _buildErrorState(controller.errorMessage.value);
+                    return SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: _buildErrorState(controller.errorMessage.value),
+                    );
                   }
 
                   final items = controller.lamaranTerfilter;
 
                   if (items.isEmpty) {
-                    return _buildEmptyState();
+                    return SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: _buildEmptyState(),
+                    );
                   }
 
-                  return RefreshIndicator(
-                    color: _purple,
-                    backgroundColor: Colors.white,
-                    onRefresh: controller.muatUlang,
-                    child: ListView.builder(
-                      physics: const AlwaysScrollableScrollPhysics(
-                        parent: BouncingScrollPhysics(),
-                      ),
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
-                      itemCount: items.length,
-                      itemBuilder: (context, index) {
+                  return SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
+                    sliver: SliverList(
+                      delegate: SliverChildBuilderDelegate((context, index) {
                         final item = items[index];
 
                         return _buildApplicationCard(item)
@@ -159,12 +167,12 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
                               duration: 350.ms,
                               curve: Curves.easeOutCubic,
                             );
-                      },
+                      }, childCount: items.length),
                     ),
                   );
                 }),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -174,7 +182,7 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
   // HEADER
   Widget _buildHeader() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(22, 22, 22, 0),
+      padding: const EdgeInsets.fromLTRB(22, 14, 22, 0),
       child: Row(
         children: [
           Expanded(
@@ -203,31 +211,31 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 5),
                 const Text(
                   'Riwayat Lamaran',
                   style: TextStyle(
-                    fontSize: 25,
+                    fontSize: 22,
                     fontWeight: FontWeight.w800,
                     color: _dark,
-                    letterSpacing: -0.9,
+                    letterSpacing: -0.7,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 3),
                 const Text(
                   'Pantau setiap langkah menuju pekerjaanmu.',
-                  style: TextStyle(fontSize: 11, color: _muted, height: 1.5),
+                  style: TextStyle(fontSize: 11.5, color: _muted, height: 1.4),
                 ),
               ],
             ),
           ),
           Container(
-            width: 52,
-            height: 52,
-            padding: const EdgeInsets.all(10),
+            width: 44,
+            height: 44,
+            padding: const EdgeInsets.all(9),
             decoration: BoxDecoration(
               color: const Color(0xFFEFE4FF),
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(14),
               border: Border.all(color: const Color(0xFFE4D4FF)),
             ),
             child: Image.asset('assets/images/logo.png', fit: BoxFit.contain),
@@ -241,19 +249,19 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
   Widget _buildSummary() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [Color(0xFF7025C8), Color(0xFF9949E9), Color(0xFFAD67F0)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
-            color: _purple.withOpacity(0.19),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
+            color: _purple.withOpacity(0.16),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
@@ -263,19 +271,19 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
           Row(
             children: [
               Container(
-                width: 38,
-                height: 38,
+                width: 34,
+                height: 34,
                 decoration: BoxDecoration(
                   color: Colors.white.withOpacity(0.16),
-                  borderRadius: BorderRadius.circular(13),
+                  borderRadius: BorderRadius.circular(11),
                 ),
                 child: const Icon(
                   Icons.insights_rounded,
                   color: Colors.white,
-                  size: 21,
+                  size: 18,
                 ),
               ),
-              const SizedBox(width: 11),
+              const SizedBox(width: 10),
               const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -288,19 +296,19 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    SizedBox(height: 3),
+                    SizedBox(height: 1),
                     Text(
                       'Ringkasan aktivitas lamaran',
-                      style: TextStyle(color: Color(0xFFE9D8FF), fontSize: 10),
+                      style: TextStyle(color: Color(0xFFE9D8FF), fontSize: 10.5),
                     ),
                   ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 12),
           Container(height: 1, color: Colors.white.withOpacity(0.18)),
-          const SizedBox(height: 19),
+          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
@@ -337,25 +345,29 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 18, color: const Color(0xFFE9D8FF)),
-        const SizedBox(height: 9),
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 26,
-            height: 1.1,
-            fontWeight: FontWeight.w800,
-            color: Colors.white,
-            letterSpacing: -0.5,
-          ),
+        Row(
+          children: [
+            Icon(icon, size: 15, color: const Color(0xFFE9D8FF)),
+            const SizedBox(width: 6),
+            Text(
+              value,
+              style: const TextStyle(
+                fontSize: 21,
+                height: 1.1,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+                letterSpacing: -0.4,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
         Text(
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
-            fontSize: 9,
+            fontSize: 10.5,
             fontWeight: FontWeight.w600,
             color: Color(0xFFE9D8FF),
           ),
@@ -366,7 +378,7 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
 
   Widget _summaryDivider() {
     return Container(
-      height: 57,
+      height: 36,
       width: 1,
       margin: const EdgeInsets.symmetric(horizontal: 10),
       color: Colors.white.withOpacity(0.20),
@@ -465,7 +477,6 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(23),
@@ -478,9 +489,17 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(23),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(23),
+          onTap: () => _openDetailRiwayat(item),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -638,54 +657,128 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
               ),
             ),
           ],
-          Container(height: 1, color: const Color(0xFFF0EDF5)),
           const SizedBox(height: 14),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.upah != null
-                          ? 'UPAH PEKERJAAN'
-                          : 'INFORMASI LAMARAN',
-                      style: const TextStyle(
-                        fontSize: 9,
-                        letterSpacing: 0.6,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF898499),
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      item.upah != null
-                          ? controller.formatUpah(item.upah)
-                          : item.informasi,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        height: 1.4,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF252238),
-                      ),
-                    ),
-                  ],
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF8F7FC),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0xFFEDE9F4), width: 0.8),
+            ),
+            child: Row(
+              children: [
+                Text(
+                  item.upah != null ? 'Upah Pekerjaan' : 'Informasi',
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF7B758B),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    item.upah != null
+                        ? controller.formatUpah(item.upah)
+                        : item.informasi,
+                    textAlign: TextAlign.right,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF252238),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              if (item.status.toLowerCase() == 'diterima') ...[
+                Expanded(child: _buildReportButton(item)),
+                const SizedBox(width: 8),
+              ],
               if (item.status.toLowerCase() == 'diterima' &&
                   item.whatsappPt != null &&
                   item.whatsappPt!.isNotEmpty) ...[
-                _buildWhatsappButton(item),
-                const SizedBox(width: 6),
+                Expanded(child: _buildWhatsappButton(item)),
+                const SizedBox(width: 8),
               ],
-              _buildActionButton(item),
+              Expanded(child: _buildActionButton(item)),
             ],
           ),
         ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openDetailRiwayat(RiwayatModel item) {
+    if (item.pekerjaanId != null && item.pekerjaanId! > 0) {
+      Get.to(
+        () => DetailScreen(jobId: item.pekerjaanId),
+        transition: Transition.rightToLeft,
+        duration: const Duration(milliseconds: 350),
+      );
+      return;
+    }
+
+    Get.to(
+      () => DetailRiwayatScreen(
+        posisi: item.posisi,
+        perusahaan: item.perusahaan,
+        status: item.status,
+        informasi: item.informasi,
+        upah: item.upah?.toString() ?? '',
+        tanggal: _formatTanggal(item.tanggal),
+        whatsappPt: item.whatsappPt ?? '',
+      ),
+      transition: Transition.rightToLeft,
+      duration: const Duration(milliseconds: 350),
+    );
+  }
+
+  Widget _buildReportButton(RiwayatModel item) {
+    return Material(
+      color: const Color(0xFFFFF1F2),
+      borderRadius: BorderRadius.circular(13),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(13),
+        onTap: () {
+          Get.to(
+            () => LaporanScreen(
+              pekerjaanId: item.pekerjaanId,
+              terlaporId: item.ptId,
+              namaPekerjaan: item.posisi,
+              namaPerusahaan: item.perusahaan,
+            ),
+            transition: Transition.rightToLeft,
+          );
+        },
+        child: const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 10, vertical: 11),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.flag_outlined, size: 14, color: Color(0xFFE11D48)),
+              SizedBox(width: 5),
+              Text(
+                'Adukan',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFFE11D48),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -700,14 +793,14 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
         child: const Padding(
           padding: EdgeInsets.symmetric(horizontal: 10, vertical: 11),
           child: Row(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(Icons.chat_rounded, size: 14, color: Color(0xFF15803D)),
-              SizedBox(width: 4),
+              SizedBox(width: 5),
               Text(
                 'WA PT',
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: FontWeight.w800,
                   color: Color(0xFF15803D),
                 ),
@@ -782,30 +875,16 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
       borderRadius: BorderRadius.circular(13),
       child: InkWell(
         borderRadius: BorderRadius.circular(13),
-        onTap: () {
-          Get.to(
-            () => DetailRiwayatScreen(
-              posisi: item.posisi,
-              perusahaan: item.perusahaan,
-              status: item.status,
-              informasi: item.informasi,
-              upah: item.upah?.toString() ?? '',
-              tanggal: _formatTanggal(item.tanggal),
-              whatsappPt: item.whatsappPt ?? '',
-            ),
-            transition: Transition.rightToLeft,
-            duration: const Duration(milliseconds: 350),
-          );
-        },
+        onTap: () => _openDetailRiwayat(item),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
           child: Row(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: FontWeight.w800,
                   color: color,
                 ),

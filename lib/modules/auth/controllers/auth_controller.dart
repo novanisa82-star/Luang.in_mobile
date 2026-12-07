@@ -21,6 +21,34 @@ class AuthController extends GetxController {
   final confirmPasswordController = TextEditingController();
   final whatsappController = TextEditingController();
   final domisiliController = TextEditingController();
+  final captchaController = TextEditingController();
+
+  // State CAPTCHA
+  final captchaToken = ''.obs;
+  final captchaCode = ''.obs;
+  final isLoadingCaptcha = false.obs;
+  final requireLoginCaptcha = false.obs;
+  int _failedLoginAttempts = 0;
+
+  @override
+  void onInit() {
+    super.onInit();
+    loadCaptcha();
+  }
+
+  Future<void> loadCaptcha() async {
+    try {
+      isLoadingCaptcha.value = true;
+      captchaController.clear();
+      final res = await authProvider.getCaptcha();
+      captchaToken.value = res['captcha_token']?.toString() ?? '';
+      captchaCode.value = res['captcha_code']?.toString() ?? '';
+    } catch (e) {
+      debugPrint('⚠️ [CAPTCHA] Gagal memuat kode CAPTCHA: $e');
+    } finally {
+      isLoadingCaptcha.value = false;
+    }
+  }
 
   bool _isValidEmail(String email) {
     return RegExp(
@@ -51,11 +79,32 @@ class AuthController extends GetxController {
       return;
     }
 
+    if (requireLoginCaptcha.value) {
+      if (captchaController.text.trim().isEmpty) {
+        AppSnackbar.warning(
+          'Verifikasi Keamanan',
+          'Silakan masukkan 5 kode CAPTCHA terlebih dahulu.',
+        );
+        return;
+      }
+    }
+
     try {
       isLoading.value = true;
 
       debugPrint('⏳ [MENGIRIM REQUEST KE BACKEND...]');
-      final user = await authProvider.login(email: email, password: password);
+      final user = await authProvider.login(
+        email: email,
+        password: password,
+        captchaToken: requireLoginCaptcha.value ? captchaToken.value : null,
+        captchaAnswer: requireLoginCaptcha.value
+            ? captchaController.text.trim()
+            : null,
+      );
+
+      _failedLoginAttempts = 0;
+      requireLoginCaptcha.value = false;
+      captchaController.clear();
 
       debugPrint('🎉 [LOGIN BERHASIL!] User: ${user.name} (${user.email})');
       Get.offAllNamed('/main');
@@ -64,6 +113,13 @@ class AuthController extends GetxController {
       debugPrint('⚠️ Pesan Error: $e');
       debugPrint('🔍 Tipe Error: ${e.runtimeType}');
       debugPrint('📜 Stack Trace singkat:\n$stack');
+
+      _failedLoginAttempts++;
+      final errLower = e.toString().toLowerCase();
+      if (_failedLoginAttempts >= 3 || errLower.contains('captcha')) {
+        requireLoginCaptcha.value = true;
+        loadCaptcha();
+      }
 
       AppSnackbar.showError(
         e,
@@ -101,15 +157,43 @@ class AuthController extends GetxController {
       return;
     }
 
-    Get.toNamed(
-      '/skill-profile',
-      arguments: {
-        'name': name,
-        'email': email,
-        'password': password,
-        'password_confirmation': confirmPassword,
-      },
-    );
+    final captchaAns = captchaController.text.trim();
+    if (captchaAns.isEmpty) {
+      AppSnackbar.warning(
+        'Verifikasi Keamanan',
+        'Silakan masukkan 5 kode CAPTCHA terlebih dahulu.',
+      );
+      return;
+    }
+
+    try {
+      isLoading.value = true;
+      await authProvider.verifyCaptcha(
+        captchaToken: captchaToken.value,
+        captchaAnswer: captchaAns,
+      );
+      captchaController.clear();
+      loadCaptcha();
+
+      Get.toNamed(
+        '/skill-profile',
+        arguments: {
+          'name': name,
+          'email': email,
+          'password': password,
+          'password_confirmation': confirmPassword,
+        },
+      );
+    } catch (e) {
+      loadCaptcha();
+      AppSnackbar.showError(
+        e,
+        title: 'Verifikasi Gagal',
+        defaultMessage: 'Kode CAPTCHA tidak sesuai. Silakan coba lagi.',
+      );
+    } finally {
+      isLoading.value = false;
+    }
   }
 
   void togglePassword() {
@@ -134,6 +218,7 @@ class AuthController extends GetxController {
     confirmPasswordController.dispose();
     whatsappController.dispose();
     domisiliController.dispose();
+    captchaController.dispose();
 
     super.onClose();
   }

@@ -39,15 +39,36 @@ class AuthProvider {
     );
   }
 
+  Future<Map<String, dynamic>> getCaptcha() async {
+    return await apiService.get(ApiConfig.captcha);
+  }
+
+  Future<void> verifyCaptcha({
+    required String captchaToken,
+    required String captchaAnswer,
+  }) async {
+    await apiService.post(
+      ApiConfig.verifyCaptcha,
+      {
+        'captcha_token': captchaToken,
+        'captcha_answer': captchaAnswer,
+      },
+    );
+  }
+
   Future<UserModel> login({
     required String email,
     required String password,
+    String? captchaToken,
+    String? captchaAnswer,
   }) async {
     final response = await apiService.post(
       ApiConfig.login,
       {
         'email': email,
         'password': password,
+        if (captchaToken != null) 'captcha_token': captchaToken,
+        if (captchaAnswer != null) 'captcha_answer': captchaAnswer,
       },
     );
 

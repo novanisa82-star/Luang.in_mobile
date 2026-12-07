@@ -69,8 +69,7 @@ class HomeScreen extends StatelessWidget {
   }
 
   void _showFilterBottomSheet(BuildContext context) {
-    double minWage = controller.selectedMinWage.value.clamp(0.0, 1000000000.0);
-    double rating = controller.selectedRating.value;
+    double minWage = controller.selectedMinWage.value.clamp(0.0, 10000000.0);
     String type = controller.selectedType.value;
 
     final jobTitleController = TextEditingController(
@@ -89,163 +88,262 @@ class HomeScreen extends StatelessWidget {
             return SafeArea(
               child: Container(
                 constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(context).size.height * 0.88,
+                  maxHeight: MediaQuery.of(context).size.height * 0.78,
                 ),
                 decoration: const BoxDecoration(
-                  color: pageColor,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+                  color: Colors.white,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
                 ),
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
                     Container(
-                      width: 42,
-                      height: 5,
+                      width: 40,
+                      height: 4,
                       decoration: BoxDecoration(
                         color: const Color(0xFFDAD5E4),
                         borderRadius: BorderRadius.circular(20),
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(22, 20, 16, 16),
+                      padding: const EdgeInsets.fromLTRB(20, 14, 14, 12),
                       child: Row(
                         children: [
+                          Container(
+                            width: 38,
+                            height: 38,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF3ECFF),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              Icons.tune_rounded,
+                              color: purple,
+                              size: 20,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
                           const Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Filter pekerjaan',
+                                  'Filter Pekerjaan',
                                   style: TextStyle(
                                     color: darkColor,
-                                    fontSize: 22,
+                                    fontSize: 17,
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
-                                SizedBox(height: 5),
+                                SizedBox(height: 2),
                                 Text(
-                                  'Temukan pekerjaan yang sesuai untukmu.',
+                                  'Sesuaikan pencarian lowonganmu',
                                   style: TextStyle(
                                     color: mutedColor,
-                                    fontSize: 12,
+                                    fontSize: 11.5,
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                          IconButton(
+                          TextButton.icon(
                             onPressed: () {
                               setModalState(() {
                                 minWage = 0;
-                                rating = 0;
                                 type = 'Semua';
                                 jobTitleController.clear();
                               });
                             },
-                            icon: Icon(
+                            style: TextButton.styleFrom(
+                              foregroundColor: purple,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                            ),
+                            icon: const Icon(
                               Icons.restart_alt_rounded,
-                              color: purple,
+                              size: 17,
+                            ),
+                            label: const Text(
+                              'Reset',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ],
                       ),
                     ),
                     const Divider(height: 1, color: borderColor),
-                    Expanded(
-                      child: ListView(
-                        padding: const EdgeInsets.fromLTRB(22, 22, 22, 24),
-                        children: [
-                          _filterHeading('Nama pekerjaan'),
-                          const SizedBox(height: 10),
-                          TextField(
-                            controller: jobTitleController,
-                            textInputAction: TextInputAction.search,
-                            decoration: InputDecoration(
-                              hintText: 'Contoh: Barista, kasir...',
-                              prefixIcon: Icon(
-                                Icons.search_rounded,
-                                color: purple,
+                    Flexible(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _filterHeading('Nama pekerjaan'),
+                            const SizedBox(height: 8),
+                            TextField(
+                              controller: jobTitleController,
+                              textInputAction: TextInputAction.search,
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                color: darkColor,
+                                fontWeight: FontWeight.w500,
                               ),
-                              filled: true,
-                              fillColor: Colors.white,
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                borderSide: const BorderSide(
-                                  color: borderColor,
+                              decoration: InputDecoration(
+                                isDense: true,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 12,
                                 ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                borderSide: BorderSide(
+                                hintText: 'Contoh: Barista, kasir, admin...',
+                                hintStyle: const TextStyle(
+                                  fontSize: 13,
+                                  color: mutedColor,
+                                ),
+                                prefixIcon: Icon(
+                                  Icons.search_rounded,
                                   color: purple,
-                                  width: 1.4,
+                                  size: 20,
+                                ),
+                                filled: true,
+                                fillColor: pageColor,
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: const BorderSide(
+                                    color: borderColor,
+                                  ),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: BorderSide(
+                                    color: purple,
+                                    width: 1.4,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 26),
-                          _filterHeading('Minimal upah'),
-                          const SizedBox(height: 8),
-                          Text(
-                            minWage == 0
-                                ? 'Semua upah'
-                                : '${_rupiah(minWage)}+',
-                            style: TextStyle(
-                              color: purple,
-                              fontWeight: FontWeight.w800,
+                            const SizedBox(height: 16),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                _filterHeading('Minimal upah'),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF3ECFF),
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Text(
+                                    minWage == 0
+                                        ? 'Semua upah'
+                                        : '${_rupiah(minWage)}+',
+                                    style: TextStyle(
+                                      color: purple,
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
-                          Slider(
-                            value: minWage,
-                            min: 0,
-                            max: 1000000000,
-                            divisions: 100,
-                            activeColor: purple,
-                            onChanged: (value) {
-                              setModalState(() => minWage = value);
-                            },
-                          ),
-                          const SizedBox(height: 20),
-                          _filterHeading('Rating minimum'),
-                          const SizedBox(height: 12),
-                          Wrap(
-                            spacing: 9,
-                            children: [0.0, 3.0, 4.0, 5.0].map((value) {
-                              return _choiceChip(
-                                label: value == 0
-                                    ? 'Semua rating'
-                                    : '${value.toInt()}+ ★',
-                                selected: rating == value,
-                                onTap: () {
-                                  setModalState(() => rating = value);
-                                },
-                              );
-                            }).toList(),
-                          ),
-                          const SizedBox(height: 26),
-                          _filterHeading('Jenis pekerjaan'),
-                          const SizedBox(height: 12),
-                          Wrap(
-                            spacing: 9,
-                            children: ['Semua', 'Daily', 'Shift'].map((value) {
-                              return _choiceChip(
-                                label: value,
-                                selected: type == value,
-                                onTap: () {
-                                  setModalState(() => type = value);
-                                },
-                              );
-                            }).toList(),
-                          ),
-                        ],
+                            const SizedBox(height: 8),
+                            Container(
+                              padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+                              decoration: BoxDecoration(
+                                color: pageColor,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: borderColor),
+                              ),
+                              child: Column(
+                                children: [
+                                  SliderTheme(
+                                    data: SliderTheme.of(context).copyWith(
+                                      trackHeight: 4,
+                                      activeTrackColor: purple,
+                                      inactiveTrackColor:
+                                          const Color(0xFFE5DFEF),
+                                      thumbColor: purple,
+                                      overlayColor: purple.withOpacity(0.14),
+                                      thumbShape: const RoundSliderThumbShape(
+                                        enabledThumbRadius: 8,
+                                      ),
+                                    ),
+                                    child: Slider(
+                                      value: minWage,
+                                      min: 0,
+                                      max: 10000000,
+                                      divisions: 40,
+                                      onChanged: (value) {
+                                        setModalState(() => minWage = value);
+                                      },
+                                    ),
+                                  ),
+                                  const Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          'Rp 0',
+                                          style: TextStyle(
+                                            color: mutedColor,
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        Text(
+                                          'Rp 10 jt+',
+                                          style: TextStyle(
+                                            color: mutedColor,
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            _filterHeading('Jenis pekerjaan'),
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 9,
+                              runSpacing: 8,
+                              children: ['Semua', 'Daily', 'Shift'].map((
+                                value,
+                              ) {
+                                return _choiceChip(
+                                  label: value,
+                                  selected: type == value,
+                                  onTap: () {
+                                    setModalState(() => type = value);
+                                  },
+                                );
+                              }).toList(),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     Container(
                       padding: EdgeInsets.fromLTRB(
-                        22,
-                        15,
-                        22,
-                        MediaQuery.of(context).viewInsets.bottom + 18,
+                        20,
+                        12,
+                        20,
+                        MediaQuery.of(context).viewInsets.bottom + 16,
                       ),
                       decoration: const BoxDecoration(
                         color: Colors.white,
@@ -254,32 +352,54 @@ class HomeScreen extends StatelessWidget {
                       child: Row(
                         children: [
                           Expanded(
-                            child: OutlinedButton(
-                              onPressed: () {
-                                controller.resetFilter();
-                                Navigator.pop(sheetContext);
-                              },
-                              child: const Text('Reset'),
+                            child: SizedBox(
+                              height: 46,
+                              child: OutlinedButton(
+                                onPressed: () {
+                                  controller.resetFilter();
+                                  Navigator.pop(sheetContext);
+                                },
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: darkColor,
+                                  side: const BorderSide(color: borderColor),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                ),
+                                child: const Text(
+                                  'Reset',
+                                  style: TextStyle(fontWeight: FontWeight.w700),
+                                ),
+                              ),
                             ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             flex: 2,
-                            child: ElevatedButton(
-                              onPressed: () {
-                                controller.applyFilter(
-                                  minWage: minWage,
-                                  rating: rating,
-                                  type: type,
-                                  jobTitle: jobTitleController.text,
-                                );
-                                Navigator.pop(sheetContext);
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: purple,
-                                foregroundColor: Colors.white,
+                            child: SizedBox(
+                              height: 46,
+                              child: ElevatedButton(
+                                onPressed: () {
+                                  controller.applyFilter(
+                                    minWage: minWage,
+                                    type: type,
+                                    jobTitle: jobTitleController.text,
+                                  );
+                                  Navigator.pop(sheetContext);
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: purple,
+                                  foregroundColor: Colors.white,
+                                  elevation: 0,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                ),
+                                child: const Text(
+                                  'Terapkan Filter',
+                                  style: TextStyle(fontWeight: FontWeight.w700),
+                                ),
                               ),
-                              child: const Text('Terapkan filter'),
                             ),
                           ),
                         ],
@@ -352,7 +472,7 @@ class HomeScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-                  padding: const EdgeInsets.fromLTRB(22, 18, 22, 14),
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 10),
                   child: Row(
                     children: [
                       Expanded(
@@ -433,7 +553,7 @@ class HomeScreen extends StatelessWidget {
                 .slideY(begin: -0.06, end: 0, duration: 350.ms),
 
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 22),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Row(
                 children: [
                   Expanded(
@@ -441,13 +561,14 @@ class HomeScreen extends StatelessWidget {
                       height: 48,
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(17),
+                        borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: borderColor),
                       ),
                       child: TextField(
                         controller: controller.searchController,
                         onChanged: (_) => controller.update(),
                         decoration: InputDecoration(
+                          isDense: true,
                           hintText: 'Cari pekerjaan atau perusahaan...',
                           hintStyle: const TextStyle(
                             color: Color(0xFFA7A1B4),
@@ -456,11 +577,11 @@ class HomeScreen extends StatelessWidget {
                           prefixIcon: Icon(
                             Icons.search_rounded,
                             color: purple,
-                            size: 22,
+                            size: 21,
                           ),
                           border: InputBorder.none,
                           contentPadding: const EdgeInsets.symmetric(
-                            vertical: 16,
+                            vertical: 13,
                           ),
                         ),
                       ),
@@ -472,13 +593,13 @@ class HomeScreen extends StatelessWidget {
 
                     return Material(
                       color: active ? purple : Colors.white,
-                      borderRadius: BorderRadius.circular(17),
+                      borderRadius: BorderRadius.circular(16),
                       child: InkWell(
                         onTap: () => _showFilterBottomSheet(context),
-                        borderRadius: BorderRadius.circular(17),
+                        borderRadius: BorderRadius.circular(16),
                         child: Container(
-                          height: 52,
-                          width: 52,
+                          height: 48,
+                          width: 48,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(17),
                             border: Border.all(
@@ -498,10 +619,10 @@ class HomeScreen extends StatelessWidget {
               ),
             ).animate().fadeIn(delay: 100.ms),
 
-            const SizedBox(height: 23),
+            const SizedBox(height: 16),
 
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 22),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Row(
                 children: [
                   const Expanded(
@@ -525,10 +646,10 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 12),
 
             SizedBox(
-              height: 42,
+              height: 44,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 22),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
                 itemCount: controller.categories.length,
                 itemBuilder: (context, index) {
                   return Obx(() {
@@ -544,9 +665,10 @@ class HomeScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(14),
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 200),
+                            alignment: Alignment.center,
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 17,
-                              vertical: 11,
+                              horizontal: 16,
+                              vertical: 8,
                             ),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(14),
@@ -574,10 +696,10 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
 
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 22),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
               child: GetBuilder<HomeController>(
                 builder: (cnt) {
                   return Row(
@@ -752,19 +874,17 @@ class HomeScreen extends StatelessWidget {
                       physics: const AlwaysScrollableScrollPhysics(
                         parent: BouncingScrollPhysics(),
                       ),
-                      padding: const EdgeInsets.fromLTRB(22, 2, 22, 28),
+                      padding: const EdgeInsets.fromLTRB(20, 2, 20, 24),
                       itemCount: list.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 14),
                       itemBuilder: (context, index) {
                         final gig = list[index];
                         final jobId = gig['id'] as int?;
-                        final rating = gig['rating'] as double?;
-                        final totalRating = gig['total_rating'] as int? ?? 0;
-
                         final duration = gig['duration']?.toString() ?? '';
                         final title = gig['title']?.toString() ?? '';
                         final company =
                             gig['nama_pt']?.toString() ?? 'Perusahaan';
+                        final ptTerverifikasi = gig['pt_terverifikasi'] == true;
                         final price = gig['price']?.toString() ?? 'Rp0';
                         final type = gig['type']?.toString() ?? 'Daily';
                         final kuota = gig['kuota'] as int? ?? 1;
@@ -783,7 +903,6 @@ class HomeScreen extends StatelessWidget {
                                     () => DetailScreen(
                                       jobId: jobId,
                                       job: selectedJob,
-                                      rating: rating,
                                     ),
                                     transition: Transition.rightToLeft,
                                     duration: const Duration(milliseconds: 280),
@@ -829,48 +948,44 @@ class HomeScreen extends StatelessWidget {
                                               crossAxisAlignment:
                                                   CrossAxisAlignment.start,
                                               children: [
-                                                Text(
-                                                  company,
-                                                  maxLines: 1,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: const TextStyle(
-                                                    color: darkColor,
-                                                    fontWeight: FontWeight.w800,
-                                                    fontSize: 12,
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 4),
-                                                if (rating != null &&
-                                                    rating > 0 &&
-                                                    totalRating > 0)
-                                                  Row(
-                                                    children: [
-                                                      const Icon(
-                                                        Icons.star_rounded,
-                                                        color: Color(
-                                                          0xFFFFB547,
-                                                        ),
-                                                        size: 14,
-                                                      ),
-                                                      const SizedBox(width: 3),
-                                                      Text(
-                                                        '${rating.toStringAsFixed(1)} · $totalRating ulasan',
+                                                Row(
+                                                  children: [
+                                                    Flexible(
+                                                      child: Text(
+                                                        company,
+                                                        maxLines: 1,
+                                                        overflow:
+                                                            TextOverflow.ellipsis,
                                                         style: const TextStyle(
-                                                          color: mutedColor,
-                                                          fontSize: 10,
+                                                          color: darkColor,
+                                                          fontWeight:
+                                                              FontWeight.w800,
+                                                          fontSize: 12,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    if (ptTerverifikasi) ...[
+                                                      const SizedBox(width: 4),
+                                                      const Icon(
+                                                        Icons.verified_rounded,
+                                                        size: 14,
+                                                        color: Color(
+                                                          0xFF10B981,
                                                         ),
                                                       ),
                                                     ],
-                                                  )
-                                                else
-                                                  const Text(
-                                                    'Informasi lowongan',
-                                                    style: TextStyle(
-                                                      color: mutedColor,
-                                                      fontSize: 10,
-                                                    ),
+                                                  ],
+                                                ),
+                                                const SizedBox(height: 4),
+                                                Text(
+                                                  ptTerverifikasi
+                                                      ? 'Mitra Terverifikasi'
+                                                      : 'Lowongan Terbuka',
+                                                  style: const TextStyle(
+                                                    color: mutedColor,
+                                                    fontSize: 10,
                                                   ),
+                                                ),
                                               ],
                                             ),
                                           ),
@@ -897,10 +1012,13 @@ class HomeScreen extends StatelessWidget {
                                               children: [
                                                 Text(
                                                   title,
+                                                  maxLines: 2,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
                                                   style: const TextStyle(
                                                     color: darkColor,
-                                                    fontSize: 16,
-                                                    height: 1.35,
+                                                    fontSize: 15,
+                                                    height: 1.32,
                                                     fontWeight: FontWeight.w900,
                                                     letterSpacing: -0.25,
                                                   ),

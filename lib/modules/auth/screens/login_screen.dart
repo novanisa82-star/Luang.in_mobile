@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:luang_in/utils/app_snackbar.dart';
+import 'package:luang_in/widgets/security_captcha_card.dart';
 import '../../auth/controllers/auth_controller.dart';
 import 'register_screen.dart';
 
@@ -149,7 +150,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   const Text(
-                                    'Welcome Back',
+                                    'Selamat Datang Kembali',
                                     style: TextStyle(
                                       fontSize: 24,
                                       fontWeight: FontWeight.bold,
@@ -161,8 +162,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                   const SizedBox(height: 8),
 
                                   const Text(
-                                    'Ready to continue your learning journey?\n'
-                                    'Your path is right here.',
+                                    'Siap mencari peluang kerja hari ini?\n'
+                                    'Masuk untuk melamar pekerjaan terbaik.',
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                       fontSize: 13,
@@ -182,7 +183,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       color: Color(0xFF1E1E2D),
                                     ),
                                     decoration: _inputDecoration(
-                                      hintText: 'Enter email',
+                                      hintText: 'Masukkan email',
                                       prefixIcon: const Icon(
                                         Icons.email_outlined,
                                         size: 20,
@@ -217,7 +218,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         color: Color(0xFF1E1E2D),
                                       ),
                                       decoration: _inputDecoration(
-                                        hintText: 'Password',
+                                        hintText: 'Kata sandi',
                                         prefixIcon: const Icon(
                                           Icons.lock,
                                           size: 20,
@@ -297,7 +298,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                                 ),
                                                 const SizedBox(width: 8),
                                                 const Text(
-                                                  'Remember me',
+                                                  'Ingat saya',
                                                   style: TextStyle(
                                                     fontSize: 12,
                                                     color: Color(0xFF4B5563),
@@ -318,7 +319,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                           );
                                         },
                                         child: const Text(
-                                          'Forgot password?',
+                                          'Lupa kata sandi?',
                                           style: TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
@@ -329,7 +330,28 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ],
                                   ),
 
-                                  const SizedBox(height: 24),
+                                  const SizedBox(height: 16),
+
+                                  // Adaptive CAPTCHA (muncul setelah 3x gagal login)
+                                  Obx(() {
+                                    if (!controller.requireLoginCaptcha.value) {
+                                      return const SizedBox.shrink();
+                                    }
+                                    return Padding(
+                                      padding: const EdgeInsets.only(bottom: 18),
+                                      child: SecurityCaptchaCard(
+                                        captchaCode:
+                                            controller.captchaCode.value,
+                                        textController:
+                                            controller.captchaController,
+                                        isLoading:
+                                            controller.isLoadingCaptcha.value,
+                                        onRefresh: controller.loadCaptcha,
+                                        helperText:
+                                            'Terdeteksi beberapa kali gagal masuk. Selesaikan verifikasi keamanan di bawah:',
+                                      ),
+                                    );
+                                  }),
 
                                   // Login Button
                                   Obx(
@@ -377,7 +399,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                                         ),
                                                   )
                                                 : const Text(
-                                                    'Log In',
+                                                    'Masuk',
                                                     style: TextStyle(
                                                       fontSize: 16,
                                                       fontWeight:
@@ -407,7 +429,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                           horizontal: 14,
                                         ),
                                         child: Text(
-                                          'Sign in with',
+                                          'Atau masuk dengan',
                                           style: TextStyle(
                                             color: Color(0xFF9CA3AF),
                                             fontSize: 12,
@@ -469,7 +491,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       const Text(
-                                        "Don't have an account? ",
+                                        'Belum punya akun? ',
                                         style: TextStyle(
                                           color: Color(0xFF6B7280),
                                           fontSize: 13,
@@ -480,7 +502,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                           Get.to(() => RegisterScreen());
                                         },
                                         child: const Text(
-                                          'Sign Up',
+                                          'Daftar Sekarang',
                                           style: TextStyle(
                                             color: Color(0xFF6B5DE8),
                                             fontWeight: FontWeight.bold,
