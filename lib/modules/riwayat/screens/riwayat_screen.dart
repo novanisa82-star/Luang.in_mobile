@@ -791,6 +791,7 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
               informasi: item.informasi,
               upah: item.upah?.toString() ?? '',
               tanggal: _formatTanggal(item.tanggal),
+              whatsappPt: item.whatsappPt ?? '',
             ),
             transition: Transition.rightToLeft,
             duration: const Duration(milliseconds: 350),

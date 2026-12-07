@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:get/get.dart';
+import 'package:luang_in/utils/app_snackbar.dart';
 import 'package:luang_in/utils/pallete_color.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class DetailRiwayatScreen extends StatelessWidget {
   final String posisi;
@@ -13,6 +15,7 @@ class DetailRiwayatScreen extends StatelessWidget {
   final String deskripsi;
   final String waktuKerja;
   final String cv;
+  final String whatsappPt;
 
   const DetailRiwayatScreen({
     super.key,
@@ -25,6 +28,7 @@ class DetailRiwayatScreen extends StatelessWidget {
     this.deskripsi = '',
     this.waktuKerja = '',
     this.cv = '',
+    this.whatsappPt = '',
   });
 
   Color get warnaStatus {
@@ -168,6 +172,13 @@ class DetailRiwayatScreen extends StatelessWidget {
                     curve: Curves.easeOutCubic,
                   ),
               const SizedBox(height: 28),
+              if (status.toLowerCase() == 'diterima' && whatsappPt.isNotEmpty) ...[
+                _buildWhatsappButton()
+                    .animate()
+                    .fadeIn(delay: 290.ms, duration: 400.ms)
+                    .slideY(begin: 0.05, end: 0),
+                const SizedBox(height: 12),
+              ],
               _buildBackButton()
                   .animate()
                   .fadeIn(delay: 320.ms, duration: 400.ms)
@@ -183,6 +194,54 @@ class DetailRiwayatScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Widget _buildWhatsappButton() {
+    return SizedBox(
+      width: double.infinity,
+      height: 52,
+      child: ElevatedButton.icon(
+        onPressed: _openWhatsappPt,
+        icon: const Icon(Icons.chat_rounded, size: 20),
+        label: const Text(
+          'Hubungi HRD via WhatsApp',
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+        ),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: const Color(0xFF16A34A),
+          foregroundColor: Colors.white,
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openWhatsappPt() async {
+    String clean = whatsappPt.replaceAll(RegExp(r'[^0-9]'), '');
+    if (clean.startsWith('0')) {
+      clean = '62${clean.substring(1)}';
+    }
+    final uri = Uri.parse(
+      'https://wa.me/$clean?text=${Uri.encodeComponent('Halo $perusahaan, saya pelamar yang telah diterima untuk posisi $posisi melalui aplikasi Luang.In.')}',
+    );
+    try {
+      final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!launched) {
+        AppSnackbar.warning(
+          'Gagal Membuka WhatsApp',
+          'Pastikan aplikasi WhatsApp terpasang di perangkat Anda.',
+        );
+      }
+    } catch (e) {
+      AppSnackbar.showError(
+        e,
+        title: 'Gagal Membuka WhatsApp',
+        defaultMessage: 'Tidak dapat membuka WhatsApp.',
+      );
+    }
   }
 
   Widget _buildJobCard() {

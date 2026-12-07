@@ -206,7 +206,7 @@ class DetailScreen extends StatelessWidget {
                           color: PalleteColor.primaryPurple,
                         ),
                         const SizedBox(width: 6),
-                        Expanded(
+                        Flexible(
                           child: Text(
                             currentJob.namaPt,
                             style: const TextStyle(
@@ -216,8 +216,118 @@ class DetailScreen extends StatelessWidget {
                             ),
                           ),
                         ),
+                        if (currentJob.ptTerverifikasi) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFDCFCE7),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.verified_rounded,
+                                  size: 13,
+                                  color: Color(0xFF15803D),
+                                ),
+                                SizedBox(width: 3),
+                                Text(
+                                  'Terverifikasi',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF15803D),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ],
                     ),
+
+                    if ((currentJob.namaPic != null &&
+                            currentJob.namaPic!.isNotEmpty) ||
+                        (currentJob.alamatPt != null &&
+                            currentJob.alamatPt!.isNotEmpty) ||
+                        (currentJob.websiteSosmed != null &&
+                            currentJob.websiteSosmed!.isNotEmpty)) ...[
+                      const SizedBox(height: 12),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF8F7FC),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: PalleteColor.primaryPurple.withOpacity(0.14),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(
+                                  Icons.verified_user_outlined,
+                                  size: 15,
+                                  color: PalleteColor.primaryPurple,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  currentJob.kategoriUsaha == 'umkm'
+                                      ? 'Profil Usaha (UMKM)'
+                                      : 'Profil Perusahaan (PT / CV)',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: PalleteColor.textDark,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            if (currentJob.namaPic != null &&
+                                currentJob.namaPic!.isNotEmpty) ...[
+                              const SizedBox(height: 8),
+                              _buildInfo(
+                                Icons.person_outline_rounded,
+                                'Penanggung Jawab: ${currentJob.namaPic}${(currentJob.jabatanPic != null && currentJob.jabatanPic!.isNotEmpty) ? ' (${currentJob.jabatanPic})' : ''}',
+                              ),
+                            ],
+                            if (currentJob.alamatPt != null &&
+                                currentJob.alamatPt!.isNotEmpty) ...[
+                              const SizedBox(height: 6),
+                              _buildInfo(
+                                Icons.location_on_outlined,
+                                currentJob.alamatPt!,
+                              ),
+                            ],
+                            if (currentJob.websiteSosmed != null &&
+                                currentJob.websiteSosmed!.isNotEmpty) ...[
+                              const SizedBox(height: 6),
+                              _buildInfo(
+                                Icons.language_rounded,
+                                currentJob.websiteSosmed!,
+                              ),
+                            ],
+                            const SizedBox(height: 8),
+                            const Text(
+                              'Nomor WhatsApp HRD akan terbuka otomatis setelah lamaran Anda diterima.',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: PalleteColor.textGrey,
+                                fontStyle: FontStyle.italic,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
 
                     const SizedBox(height: 12),
 

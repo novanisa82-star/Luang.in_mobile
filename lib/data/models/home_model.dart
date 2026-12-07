@@ -10,6 +10,12 @@ class HomeModel {
   final String statusModerasi;
   final String statusLoker;
   final String namaPt;
+  final bool ptTerverifikasi;
+  final String kategoriUsaha;
+  final String? namaPic;
+  final String? jabatanPic;
+  final String? alamatPt;
+  final String? websiteSosmed;
   final double? rating;
   final int totalRating;
   final int kuota;
@@ -36,6 +42,12 @@ class HomeModel {
     required this.statusModerasi,
     required this.statusLoker,
     required this.namaPt,
+    this.ptTerverifikasi = false,
+    this.kategoriUsaha = 'pt_cv',
+    this.namaPic,
+    this.jabatanPic,
+    this.alamatPt,
+    this.websiteSosmed,
     required this.rating,
     required this.totalRating,
     this.kuota = 1,
@@ -64,6 +76,12 @@ class HomeModel {
       statusModerasi: json['status_moderasi']?.toString() ?? 'menunggu',
       statusLoker: json['status_loker']?.toString() ?? 'aktif',
       namaPt: json['nama_pt']?.toString() ?? 'Perusahaan',
+      ptTerverifikasi: json['pt_terverifikasi'] == true,
+      kategoriUsaha: json['kategori_usaha']?.toString() ?? 'pt_cv',
+      namaPic: json['nama_pic']?.toString(),
+      jabatanPic: json['jabatan_pic']?.toString(),
+      alamatPt: json['alamat_pt']?.toString(),
+      websiteSosmed: json['website_sosmed']?.toString(),
       rating: double.tryParse('${json['rating'] ?? ''}'),
       totalRating: int.tryParse('${json['total_rating'] ?? 0}') ?? 0,
       kuota: int.tryParse('${json['kuota'] ?? 1}') ?? 1,
@@ -93,6 +111,12 @@ class HomeModel {
       'status_moderasi': statusModerasi,
       'status_loker': statusLoker,
       'nama_pt': namaPt,
+      'pt_terverifikasi': ptTerverifikasi,
+      'kategori_usaha': kategoriUsaha,
+      'nama_pic': namaPic,
+      'jabatan_pic': jabatanPic,
+      'alamat_pt': alamatPt,
+      'website_sosmed': websiteSosmed,
       'rating': rating,
       'total_rating': totalRating,
       'kuota': kuota,
