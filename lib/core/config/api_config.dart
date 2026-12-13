@@ -3,11 +3,16 @@ import 'package:flutter/foundation.dart';
 class ApiConfig {
   // IP laptop saat terhubung ke Wi-Fi / Hotspot untuk testing di HP fisik
   static const String _lanIp = '172.16.69.135';
+  static const String _envBaseUrl = String.fromEnvironment('API_BASE_URL');
 
   // Otomatis memilih host:
+  // - Jika dibangun lewat CI/CD (--dart-define=API_BASE_URL=...), pakai URL tersebut
   // - Jika dijalankan di browser (Chrome / Flutter Web), gunakan 127.0.0.1
   // - Jika di HP fisik Android / Emulator, gunakan IP LAN
   static String get baseUrl {
+    if (_envBaseUrl.isNotEmpty) {
+      return _envBaseUrl;
+    }
     if (kIsWeb) {
       return 'http://127.0.0.1:8000/api';
     }
