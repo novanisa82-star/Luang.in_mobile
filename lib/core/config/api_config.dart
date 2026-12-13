@@ -7,11 +7,15 @@ class ApiConfig {
 
   // Otomatis memilih host:
   // - Jika dibangun lewat CI/CD (--dart-define=API_BASE_URL=...), pakai URL tersebut
+  // - Jika build release APK tanpa --dart-define, gunakan domain produksi
   // - Jika dijalankan di browser (Chrome / Flutter Web), gunakan 127.0.0.1
-  // - Jika di HP fisik Android / Emulator, gunakan IP LAN
+  // - Jika debug di HP fisik Android / Emulator, gunakan IP LAN
   static String get baseUrl {
     if (_envBaseUrl.isNotEmpty) {
       return _envBaseUrl;
+    }
+    if (kReleaseMode) {
+      return 'http://luanginn.my.id/api';
     }
     if (kIsWeb) {
       return 'http://127.0.0.1:8000/api';
