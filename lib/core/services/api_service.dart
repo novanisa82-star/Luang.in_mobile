@@ -158,6 +158,7 @@ class ApiService extends GetxService {
       throw Exception('Waktu pengunggahan habis. Silakan coba kembali.');
     } catch (e) {
       debugPrint('⚠️ [UPLOAD UNKNOWN ERROR] $e');
+      if (e is Exception) rethrow;
       throw Exception('Gagal mengunggah berkas. Silakan coba kembali.');
     }
   }
@@ -289,7 +290,6 @@ class ApiService extends GetxService {
         lower.contains('table') ||
         lower.contains('column') ||
         lower.contains('exception') ||
-        message.contains('/') ||
         message.contains('\\')) {
       message = 'Terjadi kendala saat memproses data di server.';
     }
