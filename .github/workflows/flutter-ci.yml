@@ -6,6 +6,9 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-android:
     runs-on: ubuntu-latest
@@ -56,7 +59,17 @@ jobs:
           path: build/app/outputs/flutter-apk/LuangIn-v${{ github.run_number }}.apk
           retention-days: 14
 
-      - name: Send APK & Success Notification to Telegram
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Luang.In v1.0.${{ github.run_number }}
+          files: build/app/outputs/flutter-apk/LuangIn-v${{ github.run_number }}.apk
+          body: |
+            Build otomatis dari branch `${{ github.ref_name }}` (`${{ github.sha }}`).
+            Commit: ${{ github.event.head_commit.message }}
+
+      - name: Send APK & Release Link to Telegram
         if: success()
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -67,21 +80,26 @@ jobs:
             echo "TELEGRAM_BOT_TOKEN atau TELEGRAM_CHAT_ID belum diisi, lewati notifikasi."
             exit 0
           fi
+
           APK_PATH="build/app/outputs/flutter-apk/LuangIn-v${{ github.run_number }}.apk"
           FILE_SIZE=$(stat -c%s "$APK_PATH")
           SIZE_MB=$(awk "BEGIN {printf \"%.2f\", $FILE_SIZE/1048576}")
           SHORT_SHA=$(echo "${{ github.sha }}" | cut -c1-7)
           SAFE_MSG=$(printf '%s' "$COMMIT_MSG" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')
-          RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          TAG="v1.0.${{ github.run_number }}"
+          APK_URL="https://github.com/${{ github.repository }}/releases/download/${TAG}/LuangIn-v${{ github.run_number }}.apk"
+          RELEASE_URL="https://github.com/${{ github.repository }}/releases/tag/${TAG}"
 
           CAPTION="✅ <b>Build Flutter Luang.In Berhasil!</b>
           ━━━━━━━━━━━━━━━━━━━━
+          🏷️ <b>Release:</b> <code>${TAG}</code>
           📦 <b>File:</b> <code>LuangIn-v${{ github.run_number }}.apk</code> (${SIZE_MB} MB)
           🌿 <b>Branch:</b> <code>${{ github.ref_name }}</code> (<code>${SHORT_SHA}</code>)
           👤 <b>Author:</b> ${{ github.actor }}
           📝 <b>Commit:</b> ${SAFE_MSG}
           ━━━━━━━━━━━━━━━━━━━━
-          🔗 <a href=\"${RUN_URL}\">Lihat Detail Build di GitHub Actions</a>"
+          ⬇️ <a href=\"${APK_URL}\">Download APK Langsung</a>
+          🔗 <a href=\"${RELEASE_URL}\">Buka Halaman GitHub Release</a>"
 
           if [ "$FILE_SIZE" -le 50000000 ]; then
             curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendDocument" \
@@ -107,6 +125,7 @@ jobs:
             echo "TELEGRAM_BOT_TOKEN atau TELEGRAM_CHAT_ID belum diisi, lewati notifikasi."
             exit 0
           fi
+
           SHORT_SHA=$(echo "${{ github.sha }}" | cut -c1-7)
           SAFE_MSG=$(printf '%s' "$COMMIT_MSG" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')
           RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
