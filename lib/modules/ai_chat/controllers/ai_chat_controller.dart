@@ -346,7 +346,7 @@ class AiChatController extends GetxController {
         final file = files.first;
         if (file.path != null) {
           final fileSize = file.lengthSync() ?? (await file.length());
-          if (fileSize > 2 * 1024 * 1024) {
+          if (fileSize != null && fileSize > 2 * 1024 * 1024) {
             AppSnackbar.warning(
               'Ukuran File Terlalu Besar',
               'Pilih file CV PDF atau Word (.docx) dengan ukuran maksimal 2 MB.',
