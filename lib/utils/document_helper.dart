@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:archive/archive.dart';
 import 'package:flutter/foundation.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart';
+import 'package:xml/xml.dart';
 
 class DocumentHelper {
   /// Memeriksa apakah ekstensi berkas adalah gambar
@@ -45,6 +47,10 @@ class DocumentHelper {
       return await _extractTextFromPdf(file);
     }
 
+    if (path.endsWith('.docx')) {
+      return await _extractTextFromDocx(file);
+    }
+
     // Default fallback untuk file teks lainnya
     try {
       final bytes = await file.readAsBytes();
@@ -77,6 +83,46 @@ class DocumentHelper {
     } catch (e) {
       debugPrint('⚠️ [PDF EXTRACT ERROR] $e');
       return 'Gagal mengekstrak isi dokumen PDF: $e';
+    }
+  }
+
+  /// Ekstraksi teks dari berkas Word (.docx) via ZIP + XML parser
+  static Future<String> _extractTextFromDocx(File file) async {
+    try {
+      final bytes = await file.readAsBytes();
+      final archive = ZipDecoder().decodeBytes(bytes);
+      final docEntry = archive.findFile('word/document.xml');
+
+      if (docEntry == null) {
+        return 'Isi dokumen Word (.docx) tidak ditemukan.';
+      }
+
+      final xmlContent = utf8.decode(docEntry.content as List<int>);
+      final xmlDoc = XmlDocument.parse(xmlContent);
+      final buffer = StringBuffer();
+
+      for (final paragraph in xmlDoc.findAllElements('w:p')) {
+        final line = paragraph
+            .findAllElements('w:t')
+            .map((node) => node.innerText)
+            .join();
+        if (line.trim().isNotEmpty) {
+          buffer.writeln(line.trim());
+        }
+      }
+
+      final cleanText = buffer.toString().trim();
+      if (cleanText.isNotEmpty) {
+        debugPrint(
+          '✅ [DOCX EXTRACT SUCCESS] Berhasil mengekstrak ${cleanText.length} karakter teks.',
+        );
+        return cleanText;
+      }
+
+      return 'Dokumen Word terbaca, namun tidak ditemukan teks di dalamnya.';
+    } catch (e) {
+      debugPrint('⚠️ [DOCX EXTRACT ERROR] $e');
+      return 'Gagal mengekstrak isi dokumen Word (.docx): $e';
     }
   }
 }

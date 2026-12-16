@@ -126,7 +126,8 @@ class AuthController extends GetxController {
       AppSnackbar.showError(
         e,
         title: 'Gagal Masuk',
-        defaultMessage: 'Email atau kata sandi tidak sesuai. Silakan periksa kembali.',
+        defaultMessage:
+            'Email atau kata sandi tidak sesuai. Silakan periksa kembali.',
       );
     } finally {
       isLoading.value = false;
@@ -140,7 +141,10 @@ class AuthController extends GetxController {
     final confirmPassword = confirmPasswordController.text;
 
     if (name.isEmpty || email.isEmpty || password.isEmpty) {
-      AppSnackbar.warning('Perhatian', 'Nama lengkap, email, dan kata sandi wajib diisi.');
+      AppSnackbar.warning(
+        'Perhatian',
+        'Nama lengkap, email, dan kata sandi wajib diisi.',
+      );
       return;
     }
 
@@ -150,7 +154,10 @@ class AuthController extends GetxController {
     }
 
     if (password.length < 8) {
-      AppSnackbar.warning('Perhatian', 'Kata sandi minimal terdiri dari 8 karakter.');
+      AppSnackbar.warning(
+        'Perhatian',
+        'Kata sandi minimal terdiri dari 8 karakter.',
+      );
       return;
     }
 
@@ -213,12 +220,15 @@ class AuthController extends GetxController {
       isLoading.value = true;
 
       if (!_googleInitialized) {
-        await GoogleSignIn.instance.initialize();
+        await GoogleSignIn.instance.initialize(
+          serverClientId:
+              '264994462422-dkmv393jdv6hm7fs15ddl0unj1trh779.apps.googleusercontent.com',
+        );
         _googleInitialized = true;
       }
 
-      final GoogleSignInAccount account =
-          await GoogleSignIn.instance.authenticate();
+      final GoogleSignInAccount account = await GoogleSignIn.instance
+          .authenticate();
       final String? idToken = account.authentication.idToken;
 
       if (idToken == null || idToken.isEmpty) {
@@ -231,10 +241,7 @@ class AuthController extends GetxController {
 
       await authProvider.googleLogin(idToken: idToken);
 
-      AppSnackbar.success(
-        'Login Berhasil',
-        'Selamat datang di Luang.In!',
-      );
+      AppSnackbar.success('Login Berhasil', 'Selamat datang di Luang.In!');
       Get.offAllNamed('/main');
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled) {

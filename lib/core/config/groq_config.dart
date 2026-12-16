@@ -20,10 +20,10 @@ class GroqConfig {
   }
 
   /// Model utama yang aktif dan didukung di akun Groq saat ini
-  static const String textModel = 'llama-3.3-70b-versatile';
+  static const String textModel = 'openai/gpt-oss-120b';
 
   /// Model cadangan cepat jika diperlukan
-  static const String fallbackTextModel = 'llama-3.1-8b-instant';
+  static const String fallbackTextModel = 'openai/gpt-oss-20b';
 
   /// Endpoint Groq Chat Completions (OpenAI Compatible)
   static const String apiUrl = 'https://api.groq.com/openai/v1/chat/completions';
