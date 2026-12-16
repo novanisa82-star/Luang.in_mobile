@@ -230,11 +230,11 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
             ),
           ),
           Container(
-            width: 44,
-            height: 44,
-            padding: const EdgeInsets.all(9),
+            width: 46,
+            height: 46,
+            padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: const Color(0xFFEFE4FF),
+              color: Colors.white,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: const Color(0xFFE4D4FF)),
             ),

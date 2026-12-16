@@ -528,15 +528,16 @@ class HomeScreen extends StatelessWidget {
                       Container(
                         width: 48,
                         height: 48,
-                        padding: const EdgeInsets.all(9),
+                        padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          gradient: PalleteColor.gradient,
-                          borderRadius: BorderRadius.circular(17),
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: const Color(0xFFE4D4FF)),
                           boxShadow: [
                             BoxShadow(
-                              color: purple.withOpacity(0.2),
-                              blurRadius: 15,
-                              offset: const Offset(0, 6),
+                              color: purple.withOpacity(0.10),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
                             ),
                           ],
                         ),
