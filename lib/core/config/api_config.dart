@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 class ApiConfig {
   // IP laptop saat terhubung ke Wi-Fi / Hotspot untuk testing di HP fisik
-  static const String _lanIp = '172.16.69.135';
+  static const String _lanIp = '172.16.69.133';
   static const String _envBaseUrl = String.fromEnvironment('API_BASE_URL');
 
   // Otomatis memilih host:
@@ -25,6 +25,7 @@ class ApiConfig {
 
   static String get register => '$baseUrl/mobile/register';
   static String get login => '$baseUrl/mobile/login';
+  static String get googleLogin => '$baseUrl/mobile/google-login';
   static String get captcha => '$baseUrl/mobile/captcha';
   static String get verifyCaptcha => '$baseUrl/mobile/verify-captcha';
   static String get me => '$baseUrl/mobile/me';

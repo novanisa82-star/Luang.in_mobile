@@ -1,5 +1,7 @@
+import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import '../../../data/providers/auth_provider.dart';
 import '../../../utils/app_snackbar.dart';
 import 'package:luang_in/core/config/api_config.dart';
@@ -204,8 +206,53 @@ class AuthController extends GetxController {
     obscureConfirmPassword.toggle();
   }
 
+  static bool _googleInitialized = false;
+
   Future<void> loginWithGoogle() async {
-    AppSnackbar.info('Segera Hadir', 'Fitur masuk dengan Google sedang dalam proses integrasi.');
+    try {
+      isLoading.value = true;
+
+      if (!_googleInitialized) {
+        await GoogleSignIn.instance.initialize();
+        _googleInitialized = true;
+      }
+
+      final GoogleSignInAccount account =
+          await GoogleSignIn.instance.authenticate();
+      final String? idToken = account.authentication.idToken;
+
+      if (idToken == null || idToken.isEmpty) {
+        throw Exception('Token Google tidak ditemukan.');
+      }
+
+      await FirebaseAuth.instance.signInWithCredential(
+        GoogleAuthProvider.credential(idToken: idToken),
+      );
+
+      await authProvider.googleLogin(idToken: idToken);
+
+      AppSnackbar.success(
+        'Login Berhasil',
+        'Selamat datang di Luang.In!',
+      );
+      Get.offAllNamed('/main');
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        return;
+      }
+      AppSnackbar.error(
+        'Gagal Masuk Google',
+        e.description ?? 'Autentikasi Google dibatalkan atau gagal.',
+      );
+    } catch (e) {
+      AppSnackbar.showError(
+        e,
+        title: 'Gagal Masuk Google',
+        defaultMessage: 'Tidak dapat masuk dengan Google. Silakan coba lagi.',
+      );
+    } finally {
+      isLoading.value = false;
+    }
   }
 
   @override

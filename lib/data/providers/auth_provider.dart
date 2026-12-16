@@ -79,6 +79,19 @@ class AuthProvider {
     );
   }
 
+  Future<Map<String, dynamic>> googleLogin({required String idToken}) async {
+    final response = await apiService.post(
+      ApiConfig.googleLogin,
+      {
+        'id_token': idToken,
+      },
+    );
+
+    await _saveAuth(response);
+
+    return response;
+  }
+
   Future<UserModel> getProfile() async {
     final response = await apiService.getAuthenticated(ApiConfig.me);
 

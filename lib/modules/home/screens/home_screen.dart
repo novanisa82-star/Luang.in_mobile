@@ -7,6 +7,8 @@ import '../controllers/home_controller.dart';
 import 'detail_screen.dart';
 import '../../../utils/pallete_color.dart';
 import '../controllers/location_controller.dart';
+import 'package:luang_in/core/services/storage_service.dart';
+import 'package:luang_in/modules/profile/screens/saved_jobs_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   HomeScreen({Key? key}) : super(key: key);
@@ -20,10 +22,23 @@ class HomeScreen extends StatelessWidget {
 
   Color get purple => PalleteColor.primaryPurple;
 
-  static const Color pageColor = Color(0xFFF8F7FC);
-  static const Color borderColor = Color(0xFFECE8F4);
-  static const Color mutedColor = Color(0xFF898397);
-  static const Color darkColor = Color(0xFF242033);
+  static const Color pageColor = Color(0xFFFAF9FC);
+  static const Color borderColor = Color(0xFFEAE7F0);
+  static const Color mutedColor = Color(0xFF6E6A7C);
+  static const Color darkColor = Color(0xFF181622);
+
+  String _userGreetingName() {
+    try {
+      if (Get.isRegistered<StorageService>()) {
+        final user = Get.find<StorageService>().getUser();
+        final full = user?['name']?.toString().trim() ?? '';
+        if (full.isNotEmpty) {
+          return full.split(RegExp(r'\s+')).first;
+        }
+      }
+    } catch (_) {}
+    return 'Rekan';
+  }
 
   String _rupiah(double value) {
     final digits = value.toInt().toString();
@@ -114,7 +129,7 @@ class HomeScreen extends StatelessWidget {
                             width: 38,
                             height: 38,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF3ECFF),
+                              color: const Color(0xFFF3EFFA),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Icon(
@@ -238,7 +253,7 @@ class HomeScreen extends StatelessWidget {
                                     vertical: 4,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFF3ECFF),
+                                    color: const Color(0xFFF3EFFA),
                                     borderRadius: BorderRadius.circular(20),
                                   ),
                                   child: Text(
@@ -436,7 +451,7 @@ class HomeScreen extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     return Material(
-      color: selected ? const Color(0xFFEFE7FE) : Colors.white,
+      color: selected ? const Color(0xFFF3EFFA) : Colors.white,
       borderRadius: BorderRadius.circular(13),
       child: InkWell(
         onTap: onTap,
@@ -463,6 +478,24 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  Widget _metaTag(String text) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF5F3F8),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(
+          color: mutedColor,
+          fontSize: 10.5,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -475,20 +508,48 @@ class HomeScreen extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 10),
                   child: Row(
                     children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: borderColor),
+                        ),
+                        child: Image.asset(
+                          'assets/images/logo.png',
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            Text(
+                              'Halo, ${_userGreetingName()}!',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                height: 1.2,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.4,
+                                color: darkColor,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
                             GestureDetector(
                               onTap: () => locationController.getCurrentLocation(),
                               child: Row(
                                 children: [
                                   Icon(
-                                    Icons.near_me_rounded,
+                                    Icons.location_on_outlined,
                                     color: purple,
-                                    size: 15,
+                                    size: 14,
                                   ),
-                                  const SizedBox(width: 5),
+                                  const SizedBox(width: 4),
                                   Expanded(
                                     child: Obx(
                                       () => Text(
@@ -497,8 +558,8 @@ class HomeScreen extends StatelessWidget {
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
                                           color: mutedColor,
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w600,
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w500,
                                         ),
                                       ),
                                     ),
@@ -506,52 +567,103 @@ class HomeScreen extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            const SizedBox(height: 8),
-                            const Text(
-                              'Cari Kerja Luang',
-                              style: TextStyle(
-                                fontSize: 25,
-                                height: 1.15,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: -0.9,
-                                color: darkColor,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            const Text(
-                              'Peluang baru dimulai dari sini.',
-                              style: TextStyle(fontSize: 12, color: mutedColor),
-                            ),
                           ],
                         ),
                       ),
-                      Container(
-                        width: 48,
-                        height: 48,
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0xFFE4D4FF)),
-                          boxShadow: [
-                            BoxShadow(
-                              color: purple.withOpacity(0.10),
-                              blurRadius: 12,
-                              offset: const Offset(0, 4),
+                      const SizedBox(width: 8),
+                      Material(
+                        color: Colors.white,
+                        shape: const CircleBorder(),
+                        child: InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: () => Get.to(
+                            () => const SavedJobsScreen(),
+                            transition: Transition.rightToLeft,
+                          ),
+                          child: Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(color: borderColor),
                             ),
-                          ],
-                        ),
-                        child: Image.asset(
-                          'assets/images/logo.png',
-                          fit: BoxFit.contain,
+                            child: const Icon(
+                              Icons.bookmark_border_rounded,
+                              size: 20,
+                              color: darkColor,
+                            ),
+                          ),
                         ),
                       ),
                     ],
                   ),
                 )
                 .animate()
-                .fadeIn(duration: 350.ms)
-                .slideY(begin: -0.06, end: 0, duration: 350.ms),
+                .fadeIn(duration: 300.ms)
+                .slideY(begin: -0.04, end: 0, duration: 300.ms),
+
+            // Status Strip
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 2, 20, 12),
+              child: GetBuilder<HomeController>(
+                builder: (cnt) {
+                  return Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: borderColor),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${cnt.filteredGigs.length} Lowongan Harian Tersedia',
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: darkColor,
+                            ),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF3FBF7),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: const Color(0xFFD1FAE5)),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'Siap Kerja Hari Ini',
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF047857),
+                                ),
+                              ),
+                              SizedBox(width: 5),
+                              CircleAvatar(
+                                radius: 3.5,
+                                backgroundColor: Color(0xFF10B981),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
 
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -559,31 +671,29 @@ class HomeScreen extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Container(
-                      height: 48,
+                      height: 46,
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: borderColor),
                       ),
                       child: TextField(
                         controller: controller.searchController,
                         onChanged: (_) => controller.update(),
-                        decoration: InputDecoration(
+                        decoration: const InputDecoration(
                           isDense: true,
-                          hintText: 'Cari pekerjaan atau perusahaan...',
-                          hintStyle: const TextStyle(
-                            color: Color(0xFFA7A1B4),
-                            fontSize: 12,
+                          hintText: 'Cari kerja harian, toko, atau keahlian...',
+                          hintStyle: TextStyle(
+                            color: Color(0xFF9C97AA),
+                            fontSize: 12.5,
                           ),
                           prefixIcon: Icon(
                             Icons.search_rounded,
-                            color: purple,
-                            size: 21,
+                            color: mutedColor,
+                            size: 20,
                           ),
                           border: InputBorder.none,
-                          contentPadding: const EdgeInsets.symmetric(
-                            vertical: 13,
-                          ),
+                          contentPadding: EdgeInsets.symmetric(vertical: 12),
                         ),
                       ),
                     ),
@@ -593,24 +703,18 @@ class HomeScreen extends StatelessWidget {
                     final active = controller.isFilterActive.value;
 
                     return Material(
-                      color: active ? purple : Colors.white,
-                      borderRadius: BorderRadius.circular(16),
+                      color: active ? purple : const Color(0xFF231D30),
+                      borderRadius: BorderRadius.circular(14),
                       child: InkWell(
                         onTap: () => _showFilterBottomSheet(context),
-                        borderRadius: BorderRadius.circular(16),
-                        child: Container(
-                          height: 48,
-                          width: 48,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(17),
-                            border: Border.all(
-                              color: active ? purple : borderColor,
-                            ),
-                          ),
+                        borderRadius: BorderRadius.circular(14),
+                        child: const SizedBox(
+                          height: 46,
+                          width: 46,
                           child: Icon(
                             Icons.tune_rounded,
-                            color: active ? Colors.white : darkColor,
-                            size: 21,
+                            color: Colors.white,
+                            size: 20,
                           ),
                         ),
                       ),
@@ -618,9 +722,9 @@ class HomeScreen extends StatelessWidget {
                   }),
                 ],
               ),
-            ).animate().fadeIn(delay: 100.ms),
+            ).animate().fadeIn(delay: 80.ms),
 
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
 
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -647,7 +751,7 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 12),
 
             SizedBox(
-              height: 44,
+              height: 36,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -657,35 +761,34 @@ class HomeScreen extends StatelessWidget {
                     final selected = controller.selectedCategory.value == index;
 
                     return Padding(
-                      padding: const EdgeInsets.only(right: 9),
+                      padding: const EdgeInsets.only(right: 8),
                       child: Material(
-                        color: selected ? purple : Colors.white,
-                        borderRadius: BorderRadius.circular(14),
+                        color: selected
+                            ? PalleteColor.lightPurple
+                            : Colors.white,
+                        borderRadius: BorderRadius.circular(20),
                         child: InkWell(
                           onTap: () => controller.changeCategory(index),
-                          borderRadius: BorderRadius.circular(14),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
+                          borderRadius: BorderRadius.circular(20),
+                          child: Container(
                             alignment: Alignment.center,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 8,
-                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 15),
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(20),
                               border: Border.all(
-                                color: selected ? purple : borderColor,
+                                color: selected
+                                    ? purple.withOpacity(0.45)
+                                    : borderColor,
                               ),
-                              gradient: selected ? PalleteColor.gradient : null,
                             ),
                             child: Text(
                               controller.categories[index],
                               style: TextStyle(
-                                color: selected
-                                    ? Colors.white
-                                    : const Color(0xFF777184),
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
+                                color: selected ? purple : mutedColor,
+                                fontSize: 12,
+                                fontWeight: selected
+                                    ? FontWeight.w700
+                                    : FontWeight.w600,
                               ),
                             ),
                           ),
@@ -722,7 +825,7 @@ class HomeScreen extends StatelessWidget {
                           vertical: 7,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEFE7FE),
+                          color: const Color(0xFFF3EFFA),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
@@ -761,7 +864,7 @@ class HomeScreen extends StatelessWidget {
                             Container(
                               padding: const EdgeInsets.all(18),
                               decoration: const BoxDecoration(
-                                color: Color(0xFFEFE7FE),
+                                color: Color(0xFFF3EFFA),
                                 shape: BoxShape.circle,
                               ),
                               child: Icon(
@@ -817,7 +920,7 @@ class HomeScreen extends StatelessWidget {
                               width: 76,
                               height: 76,
                               decoration: const BoxDecoration(
-                                color: Color(0xFFEFE7FE),
+                                color: Color(0xFFF3EFFA),
                                 shape: BoxShape.circle,
                               ),
                               child: Icon(
@@ -894,9 +997,9 @@ class HomeScreen extends StatelessWidget {
 
                         return Material(
                               color: Colors.white,
-                              borderRadius: BorderRadius.circular(23),
+                              borderRadius: BorderRadius.circular(18),
                               child: InkWell(
-                                borderRadius: BorderRadius.circular(23),
+                                borderRadius: BorderRadius.circular(18),
                                 onTap: () {
                                   final selectedJob = cnt.pekerjaanList
                                       .firstWhereOrNull((p) => p.id == jobId);
@@ -910,103 +1013,20 @@ class HomeScreen extends StatelessWidget {
                                   );
                                 },
                                 child: Container(
-                                  padding: const EdgeInsets.all(17),
+                                  padding: const EdgeInsets.all(16),
                                   decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(23),
+                                    borderRadius: BorderRadius.circular(18),
                                     border: Border.all(color: borderColor),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: purple.withOpacity(0.045),
-                                        blurRadius: 18,
-                                        offset: const Offset(0, 6),
-                                      ),
-                                    ],
                                   ),
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      // NAMA PERUSAHAAN
-                                      Row(
-                                        children: [
-                                          Container(
-                                            width: 42,
-                                            height: 42,
-                                            decoration: BoxDecoration(
-                                              color: const Color(0xFFF0E8FF),
-                                              borderRadius:
-                                                  BorderRadius.circular(14),
-                                            ),
-                                            child: Icon(
-                                              Icons.business_rounded,
-                                              color: purple,
-                                              size: 21,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 11),
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Row(
-                                                  children: [
-                                                    Flexible(
-                                                      child: Text(
-                                                        company,
-                                                        maxLines: 1,
-                                                        overflow:
-                                                            TextOverflow.ellipsis,
-                                                        style: const TextStyle(
-                                                          color: darkColor,
-                                                          fontWeight:
-                                                              FontWeight.w800,
-                                                          fontSize: 12,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                    if (ptTerverifikasi) ...[
-                                                      const SizedBox(width: 4),
-                                                      const Icon(
-                                                        Icons.verified_rounded,
-                                                        size: 14,
-                                                        color: Color(
-                                                          0xFF10B981,
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ],
-                                                ),
-                                                const SizedBox(height: 4),
-                                                Text(
-                                                  ptTerverifikasi
-                                                      ? 'Mitra Terverifikasi'
-                                                      : 'Lowongan Terbuka',
-                                                  style: const TextStyle(
-                                                    color: mutedColor,
-                                                    fontSize: 10,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-
-                                      const SizedBox(height: 16),
-                                      const Divider(
-                                        height: 1,
-                                        color: Color(0xFFF0ECF5),
-                                      ),
-                                      const SizedBox(height: 15),
-
-                                      // JUDUL DAN UPAH
                                       Row(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
                                           Expanded(
-                                            flex: 6,
                                             child: Column(
                                               crossAxisAlignment:
                                                   CrossAxisAlignment.start,
@@ -1018,209 +1038,148 @@ class HomeScreen extends StatelessWidget {
                                                       TextOverflow.ellipsis,
                                                   style: const TextStyle(
                                                     color: darkColor,
-                                                    fontSize: 15,
-                                                    height: 1.32,
-                                                    fontWeight: FontWeight.w900,
+                                                    fontSize: 15.5,
+                                                    height: 1.28,
+                                                    fontWeight: FontWeight.w800,
                                                     letterSpacing: -0.25,
                                                   ),
                                                 ),
-                                                const SizedBox(height: 10),
-                                                Wrap(
-                                                  spacing: 6,
-                                                  runSpacing: 6,
-                                                  children: [
-                                                    Container(
-                                                      padding:
-                                                          const EdgeInsets.symmetric(
-                                                            horizontal: 10,
-                                                            vertical: 6,
-                                                          ),
-                                                      decoration: BoxDecoration(
-                                                        color: const Color(
-                                                          0xFFF0E8FF,
-                                                        ),
-                                                        borderRadius:
-                                                            BorderRadius.circular(
-                                                              8,
-                                                            ),
-                                                      ),
-                                                      child: Text(
-                                                        type,
-                                                        style: TextStyle(
-                                                          color: purple,
-                                                          fontSize: 10,
-                                                          fontWeight:
-                                                              FontWeight.w800,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                    Container(
-                                                      padding:
-                                                          const EdgeInsets.symmetric(
-                                                            horizontal: 9,
-                                                            vertical: 6,
-                                                          ),
-                                                      decoration: BoxDecoration(
-                                                        color: const Color(
-                                                          0xFFEFF6FF,
-                                                        ),
-                                                        borderRadius:
-                                                            BorderRadius.circular(
-                                                              8,
-                                                            ),
-                                                      ),
-                                                      child: Row(
-                                                        mainAxisSize:
-                                                            MainAxisSize.min,
-                                                        children: [
-                                                          const Icon(
-                                                            Icons
-                                                                .group_outlined,
-                                                            size: 12,
-                                                            color: Color(
-                                                              0xFF1D4ED8,
-                                                            ),
-                                                          ),
-                                                          const SizedBox(
-                                                            width: 4,
-                                                          ),
-                                                          Text(
-                                                            totalDiterima > 0
-                                                                ? '$totalDiterima/$kuota diterima'
-                                                                : 'Butuh $kuota orang',
-                                                            style:
-                                                                const TextStyle(
-                                                                  color: Color(
-                                                                    0xFF1D4ED8,
-                                                                  ),
-                                                                  fontSize: 10,
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w700,
-                                                                ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          const SizedBox(width: 10),
-                                          Expanded(
-                                            flex: 5,
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.end,
-                                              children: [
-                                                Text(
-                                                  price,
-                                                  textAlign: TextAlign.end,
-                                                  softWrap: true,
-                                                  style: TextStyle(
-                                                    color: purple,
-                                                    fontSize: 14,
-                                                    height: 1.35,
-                                                    fontWeight: FontWeight.w900,
-                                                    letterSpacing: -0.3,
-                                                  ),
-                                                ),
                                                 const SizedBox(height: 5),
-                                                Text(
-                                                  duration.isEmpty
-                                                      ? 'Upah pekerjaan'
-                                                      : duration,
-                                                  textAlign: TextAlign.end,
-                                                  maxLines: 2,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: const TextStyle(
-                                                    color: mutedColor,
-                                                    fontSize: 10,
-                                                    height: 1.3,
+                                                Obx(
+                                                  () => Text(
+                                                    '$company • ${cnt.getJobLocationLabel(jobId ?? 0, (gig['latitude'] as num?)?.toDouble() ?? 0.0, (gig['longitude'] as num?)?.toDouble() ?? 0.0)}',
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: const TextStyle(
+                                                      color: mutedColor,
+                                                      fontSize: 12,
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                    ),
                                                   ),
                                                 ),
                                               ],
                                             ),
                                           ),
-                                        ],
-                                      ),
-
-                                      const SizedBox(height: 17),
-
-                                      // LOKASI
-                                      Row(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Icon(
-                                            Icons.location_on_outlined,
-                                            color: purple,
-                                            size: 17,
-                                          ),
-                                          const SizedBox(width: 7),
-                                          Expanded(
-                                            child: Obx(
-                                              () => Text(
-                                                cnt.getJobLocationLabel(
-                                                  jobId ?? 0,
-                                                  (gig['latitude'] as num?)
-                                                          ?.toDouble() ??
-                                                      0.0,
-                                                  (gig['longitude'] as num?)
-                                                          ?.toDouble() ??
-                                                      0.0,
-                                                ),
-                                                maxLines: 2,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: const TextStyle(
-                                                  color: mutedColor,
-                                                  fontSize: 11,
-                                                ),
+                                          if (ptTerverifikasi) ...[
+                                            const SizedBox(width: 8),
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 8,
+                                                    vertical: 4,
+                                                  ),
+                                              decoration: BoxDecoration(
+                                                color: PalleteColor.lightPurple,
+                                                borderRadius:
+                                                    BorderRadius.circular(20),
+                                              ),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Icon(
+                                                    Icons.verified_rounded,
+                                                    size: 12,
+                                                    color: purple,
+                                                  ),
+                                                  const SizedBox(width: 4),
+                                                  Text(
+                                                    'Mitra Terverifikasi',
+                                                    style: TextStyle(
+                                                      color: purple,
+                                                      fontSize: 10,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
                                             ),
+                                          ],
+                                        ],
+                                      ),
+
+                                      const SizedBox(height: 10),
+
+                                      Wrap(
+                                        spacing: 6,
+                                        runSpacing: 6,
+                                        children: [
+                                          _metaTag(type),
+                                          if (duration.isNotEmpty)
+                                            _metaTag(duration),
+                                          _metaTag(
+                                            totalDiterima > 0
+                                                ? '$totalDiterima/$kuota diterima'
+                                                : 'Butuh $kuota orang',
                                           ),
                                         ],
                                       ),
 
-                                      const SizedBox(height: 13),
+                                      const SizedBox(height: 14),
                                       const Divider(
                                         height: 1,
                                         color: Color(0xFFF0ECF5),
                                       ),
-                                      const SizedBox(height: 13),
+                                      const SizedBox(height: 12),
 
                                       Row(
                                         children: [
-                                          Icon(
-                                            Icons.calendar_today_rounded,
-                                            color: mutedColor,
-                                            size: 14,
-                                          ),
-                                          const SizedBox(width: 7),
                                           Expanded(
-                                            child: Text(
-                                              _formatDate(gig['time']),
-                                              style: const TextStyle(
-                                                color: mutedColor,
-                                                fontSize: 10,
-                                              ),
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  price,
+                                                  style: const TextStyle(
+                                                    color: darkColor,
+                                                    fontSize: 15,
+                                                    fontWeight: FontWeight.w800,
+                                                    letterSpacing: -0.2,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 2),
+                                                Text(
+                                                  _formatDate(gig['time']),
+                                                  style: const TextStyle(
+                                                    color: mutedColor,
+                                                    fontSize: 10.5,
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
-                                          Text(
-                                            'Lihat detail',
-                                            style: TextStyle(
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 14,
+                                              vertical: 9,
+                                            ),
+                                            decoration: BoxDecoration(
                                               color: purple,
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w800,
+                                              borderRadius:
+                                                  BorderRadius.circular(11),
                                             ),
-                                          ),
-                                          const SizedBox(width: 4),
-                                          Icon(
-                                            Icons.arrow_forward_rounded,
-                                            color: purple,
-                                            size: 15,
+                                            child: const Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Text(
+                                                  'Lamar Cepat',
+                                                  style: TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 11.5,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                                ),
+                                                SizedBox(width: 4),
+                                                Icon(
+                                                  Icons.bolt_rounded,
+                                                  color: Colors.white,
+                                                  size: 14,
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -1230,8 +1189,8 @@ class HomeScreen extends StatelessWidget {
                               ),
                             )
                             .animate(delay: Duration(milliseconds: 45 * index))
-                            .fadeIn(duration: 350.ms)
-                            .slideY(begin: 0.04, end: 0);
+                            .fadeIn(duration: 300.ms)
+                            .slideY(begin: 0.03, end: 0);
                       },
                     ),
                   );

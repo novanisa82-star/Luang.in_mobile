@@ -73,23 +73,17 @@ class AiChatScreen extends StatelessWidget {
       title: Row(
         children: [
           Container(
-            width: 42,
-            height: 42,
+            width: 40,
+            height: 40,
             decoration: BoxDecoration(
-              gradient: PalleteColor.gradient,
+              color: lightPurple,
               shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: purple.withOpacity(0.25),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
-                ),
-              ],
+              border: Border.all(color: borderColor),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.auto_awesome_rounded,
-              color: Colors.white,
-              size: 22,
+              color: purple,
+              size: 20,
             ),
           ),
           const SizedBox(width: 12),

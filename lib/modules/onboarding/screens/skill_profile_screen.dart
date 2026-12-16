@@ -10,7 +10,7 @@ class SkillProfileScreen extends StatelessWidget {
 
   // Palette colors consistent with Login & Register screens
   static const Color primaryPurple = Color(0xFFA78BFA);
-  static const Color accentPurple = Color(0xFF6B5DE8);
+  static const Color accentPurple = Color(0xFF4E2A84);
   static const Color softPeach = Color(0xFFF9A8B6);
   static const Color textDark = Color(0xFF1E1E2D);
   static const Color textGrey = Color(0xFF71717A);

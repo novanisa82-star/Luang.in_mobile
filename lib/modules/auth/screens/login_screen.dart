@@ -275,7 +275,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                                     border: Border.all(
                                                       color: rememberMe.value
                                                           ? const Color(
-                                                              0xFF6B5DE8,
+                                                              0xFF4E2A84,
                                                             )
                                                           : const Color(
                                                               0xFFD1D5DB,
@@ -284,7 +284,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                                     ),
                                                     color: rememberMe.value
                                                         ? const Color(
-                                                            0xFF6B5DE8,
+                                                            0xFF4E2A84,
                                                           )
                                                         : Colors.transparent,
                                                   ),
@@ -323,7 +323,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                           style: TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
-                                            color: Color(0xFF6B5DE8),
+                                            color: Color(0xFF4E2A84),
                                           ),
                                         ),
                                       ),
@@ -504,7 +504,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         child: const Text(
                                           'Daftar Sekarang',
                                           style: TextStyle(
-                                            color: Color(0xFF6B5DE8),
+                                            color: Color(0xFF4E2A84),
                                             fontWeight: FontWeight.bold,
                                             fontSize: 13,
                                           ),

@@ -284,7 +284,7 @@ class ProfileController extends GetxController {
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(
                   Icons.camera_alt_outlined,
-                  color: Color(0xFF8833E6),
+                  color: Color(0xFF4E2A84),
                 ),
                 title: const Text('Ambil dari kamera'),
                 onTap: () {
@@ -296,7 +296,7 @@ class ProfileController extends GetxController {
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(
                   Icons.photo_library_outlined,
-                  color: Color(0xFF8833E6),
+                  color: Color(0xFF4E2A84),
                 ),
                 title: const Text('Pilih dari galeri'),
                 onTap: () {

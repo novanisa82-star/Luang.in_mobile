@@ -93,14 +93,14 @@ class DetailRiwayatScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: PalleteColor.pageBackground,
       appBar: AppBar(
-        backgroundColor: PalleteColor.pageBackground,
+        backgroundColor: PalleteColor.white,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           onPressed: Get.back,
           icon: const Icon(
             Icons.arrow_back_ios_new_rounded,
-            size: 20,
+            size: 19,
             color: PalleteColor.textDark,
           ),
         ),
@@ -108,11 +108,15 @@ class DetailRiwayatScreen extends StatelessWidget {
           'Detail Lamaran',
           style: TextStyle(
             color: PalleteColor.textDark,
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(color: PalleteColor.borderColor, height: 1),
+        ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -247,18 +251,11 @@ class DetailRiwayatScreen extends StatelessWidget {
   Widget _buildJobCard() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(22),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: PalleteColor.white,
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: PalleteColor.borderColor),
-        boxShadow: [
-          BoxShadow(
-            color: PalleteColor.primaryPurple.withOpacity(0.05),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -266,57 +263,45 @@ class DetailRiwayatScreen extends StatelessWidget {
           Row(
             children: [
               Container(
-                width: 58,
-                height: 58,
+                width: 48,
+                height: 48,
                 decoration: BoxDecoration(
-                  gradient: PalleteColor.gradient,
-                  borderRadius: BorderRadius.circular(19),
-                  boxShadow: [
-                    BoxShadow(
-                      color: PalleteColor.primaryPurple.withOpacity(0.22),
-                      blurRadius: 14,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
+                  color: PalleteColor.lightPurple,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: PalleteColor.borderColor),
                 ),
                 child: const Icon(
                   Icons.work_outline_rounded,
-                  color: Colors.white,
-                  size: 29,
+                  color: PalleteColor.primaryPurple,
+                  size: 24,
                 ),
               ),
               const Spacer(),
               Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  color: latarStatus,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(ikonStatus, size: 14, color: warnaStatus),
+                    const SizedBox(width: 6),
+                    Text(
+                      status,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: warnaStatus,
+                      ),
                     ),
-                    decoration: BoxDecoration(
-                      color: latarStatus,
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(ikonStatus, size: 15, color: warnaStatus),
-                        const SizedBox(width: 6),
-                        Text(
-                          status,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: warnaStatus,
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                  .animate(onPlay: (controller) => controller.repeat())
-                  .shimmer(
-                    delay: 1200.ms,
-                    duration: 1000.ms,
-                    color: Colors.white.withOpacity(0.6),
-                  ),
+                  ],
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 22),

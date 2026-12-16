@@ -79,102 +79,81 @@ class MainScreen extends StatelessWidget {
           ),
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Container(
-          margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-          padding: const EdgeInsets.symmetric(
-            horizontal: 8,
-            vertical: 8,
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          color: PalleteColor.white,
+          border: Border(
+            top: BorderSide(color: PalleteColor.borderColor, width: 1),
           ),
-          decoration: BoxDecoration(
-            color: PalleteColor.white,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(
-              color: PalleteColor.borderColor,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: PalleteColor.textDark.withOpacity(0.06),
-                blurRadius: 18,
-                offset: const Offset(0, 5),
-              ),
-            ],
-          ),
-          child: Obx(
-            () => Row(
-              children: List.generate(items.length, (index) {
-                final isSelected =
-                    controller.selectedIndex.value == index;
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            child: Obx(
+              () => Row(
+                children: List.generate(items.length, (index) {
+                  final isSelected =
+                      controller.selectedIndex.value == index;
 
-                return Expanded(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () {
-                      if (!isSelected) {
-                        HapticFeedback.selectionClick();
-                        controller.changeTabIndex(index);
-                      }
-                    },
-                    child: AnimatedContainer(
-                      duration: 300.ms,
-                      curve: Curves.easeOutQuart,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? PalleteColor.lightPurple
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          AnimatedSwitcher(
-                            duration: 250.ms,
-                            switchInCurve: Curves.easeOutBack,
-                            transitionBuilder: (child, animation) {
-                              return FadeTransition(
-                                opacity: animation,
-                                child: ScaleTransition(
-                                  scale: animation,
-                                  child: child,
-                                ),
-                              );
-                            },
-                            child: Icon(
-                              isSelected
-                                  ? items[index].activeIcon
-                                  : items[index].icon,
-                              key: ValueKey(isSelected),
-                              color: isSelected
-                                  ? PalleteColor.primaryPurple
-                                  : PalleteColor.textGrey,
-                              size: 23,
+                  return Expanded(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        if (!isSelected) {
+                          HapticFeedback.selectionClick();
+                          controller.changeTabIndex(index);
+                        }
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            AnimatedSwitcher(
+                              duration: 220.ms,
+                              child: Icon(
+                                isSelected
+                                    ? items[index].activeIcon
+                                    : items[index].icon,
+                                key: ValueKey(isSelected),
+                                color: isSelected
+                                    ? PalleteColor.primaryPurple
+                                    : PalleteColor.textGrey,
+                                size: 22,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 4),
-                          AnimatedDefaultTextStyle(
-                            duration: 250.ms,
-                            curve: Curves.easeOutQuart,
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: isSelected
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                              color: isSelected
-                                  ? PalleteColor.primaryPurple
-                                  : PalleteColor.textGrey,
+                            const SizedBox(height: 3),
+                            AnimatedDefaultTextStyle(
+                              duration: 220.ms,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: isSelected
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: isSelected
+                                    ? PalleteColor.primaryPurple
+                                    : PalleteColor.textGrey,
+                              ),
+                              child: Text(items[index].label),
                             ),
-                            child: Text(items[index].label),
-                          ),
-                        ],
+                            const SizedBox(height: 3),
+                            AnimatedContainer(
+                              duration: 220.ms,
+                              width: isSelected ? 4 : 0,
+                              height: 4,
+                              decoration: const BoxDecoration(
+                                color: PalleteColor.primaryPurple,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                );
-              }),
+                  );
+                }),
+              ),
             ),
           ),
         ),

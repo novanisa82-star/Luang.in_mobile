@@ -21,10 +21,10 @@ class RiwayatScreen extends StatefulWidget {
 class _RiwayatScreenState extends State<RiwayatScreen> {
   late final RiwayatController controller;
 
-  static const Color _background = Color(0xFFF8F7FC);
-  static const Color _purple = Color(0xFF8833E6);
-  static const Color _dark = Color(0xFF252238);
-  static const Color _muted = Color(0xFF898499);
+  static const Color _background = Color(0xFFFAF9FC);
+  static const Color _purple = Color(0xFF4E2A84);
+  static const Color _dark = Color(0xFF181622);
+  static const Color _muted = Color(0xFF6E6A7C);
 
   @override
   void initState() {
@@ -182,61 +182,38 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
   // HEADER
   Widget _buildHeader() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(22, 14, 22, 0),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
       child: Row(
         children: [
-          Expanded(
+          const Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 7,
-                      height: 7,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF20B486),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 7),
-                    const Text(
-                      'AKTIVITAS KAMU',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        color: _muted,
-                        letterSpacing: 1.4,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 5),
-                const Text(
-                  'Riwayat Lamaran',
+                Text(
+                  'Aktivitas Lamaran',
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
                     color: _dark,
-                    letterSpacing: -0.7,
+                    letterSpacing: -0.6,
                   ),
                 ),
-                const SizedBox(height: 3),
-                const Text(
-                  'Pantau setiap langkah menuju pekerjaanmu.',
-                  style: TextStyle(fontSize: 11.5, color: _muted, height: 1.4),
+                SizedBox(height: 3),
+                Text(
+                  'Pantau status kerja dan lamaran harianmu.',
+                  style: TextStyle(fontSize: 12, color: _muted),
                 ),
               ],
             ),
           ),
           Container(
-            width: 46,
-            height: 46,
+            width: 42,
+            height: 42,
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFE4D4FF)),
+              shape: BoxShape.circle,
+              border: Border.all(color: const Color(0xFFEAE7F0)),
             ),
             child: Image.asset('assets/images/logo.png', fit: BoxFit.contain),
           ),
@@ -245,85 +222,64 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
     );
   }
 
-  // SUMMARY
+  // SUMMARY (Clean White Bordered Card)
   Widget _buildSummary() {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF7025C8), Color(0xFF9949E9), Color(0xFFAD67F0)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(
-            color: _purple.withOpacity(0.16),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFEAE7F0)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.16),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: const Icon(
-                  Icons.insights_rounded,
-                  color: Colors.white,
-                  size: 18,
+              const Expanded(
+                child: Text(
+                  'Ringkasan Aktivitas',
+                  style: TextStyle(
+                    color: _dark,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
-              const SizedBox(width: 10),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Perjalanan kariermu',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    SizedBox(height: 1),
-                    Text(
-                      'Ringkasan aktivitas lamaran',
-                      style: TextStyle(color: Color(0xFFE9D8FF), fontSize: 10.5),
-                    ),
-                  ],
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF3EFFA),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  '${controller.jumlahSemua} lamaran',
+                  style: const TextStyle(
+                    color: _purple,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          Container(height: 1, color: Colors.white.withOpacity(0.18)),
+          const Divider(height: 1, color: Color(0xFFEAE7F0)),
           const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
                 child: _summaryItem(
                   '${controller.jumlahSemua}',
-                  'Total lamaran',
-                  Icons.description_outlined,
+                  'Semua',
                 ),
               ),
               _summaryDivider(),
               Expanded(
                 child: _summaryItem(
                   '${controller.jumlahAktif}',
-                  'Dalam proses',
-                  Icons.schedule_rounded,
+                  'Aktif',
                 ),
               ),
               _summaryDivider(),
@@ -331,7 +287,6 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
                 child: _summaryItem(
                   '${controller.jumlahSelesai}',
                   'Selesai',
-                  Icons.check_circle_outline_rounded,
                 ),
               ),
             ],
@@ -341,35 +296,29 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
     );
   }
 
-  Widget _summaryItem(String value, String label, IconData icon) {
+  Widget _summaryItem(String value, String label) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Row(
-          children: [
-            Icon(icon, size: 15, color: const Color(0xFFE9D8FF)),
-            const SizedBox(width: 6),
-            Text(
-              value,
-              style: const TextStyle(
-                fontSize: 21,
-                height: 1.1,
-                fontWeight: FontWeight.w800,
-                color: Colors.white,
-                letterSpacing: -0.4,
-              ),
-            ),
-          ],
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 20,
+            height: 1.15,
+            fontWeight: FontWeight.w800,
+            color: _dark,
+            letterSpacing: -0.4,
+          ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 3),
         Text(
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
-            fontSize: 10.5,
+            fontSize: 11,
             fontWeight: FontWeight.w600,
-            color: Color(0xFFE9D8FF),
+            color: _muted,
           ),
         ),
       ],
@@ -378,10 +327,10 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
 
   Widget _summaryDivider() {
     return Container(
-      height: 36,
+      height: 32,
       width: 1,
-      margin: const EdgeInsets.symmetric(horizontal: 10),
-      color: Colors.white.withOpacity(0.20),
+      margin: const EdgeInsets.symmetric(horizontal: 8),
+      color: const Color(0xFFEAE7F0),
     );
   }
 
@@ -531,7 +480,7 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
                         fontSize: 14,
                         height: 1.4,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF252238),
+                        color: Color(0xFF181622),
                       ),
                     ),
                     const SizedBox(height: 5),
@@ -662,7 +611,7 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
             decoration: BoxDecoration(
-              color: const Color(0xFFF8F7FC),
+              color: const Color(0xFFFAF9FC),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: const Color(0xFFEDE9F4), width: 0.8),
             ),
@@ -688,7 +637,7 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF252238),
+                      color: Color(0xFF181622),
                     ),
                   ),
                 ),

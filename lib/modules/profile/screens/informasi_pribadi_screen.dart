@@ -8,9 +8,9 @@ class InformasiPribadiScreen extends GetView<ProfileController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F8FB),
+      backgroundColor: const Color(0xFFFAF9FC),
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF8F8FB),
+        backgroundColor: const Color(0xFFFAF9FC),
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
@@ -26,7 +26,7 @@ class InformasiPribadiScreen extends GetView<ProfileController> {
           style: TextStyle(
             fontSize: 19,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF252238),
+            color: Color(0xFF181622),
           ),
         ),
       ),
@@ -34,7 +34,7 @@ class InformasiPribadiScreen extends GetView<ProfileController> {
         () => controller.isLoading.value
             ? const Center(
                 child: CircularProgressIndicator(
-                  color: Color(0xFF8833E6),
+                  color: Color(0xFF4E2A84),
                 ),
               )
             : SingleChildScrollView(
@@ -101,7 +101,7 @@ class InformasiPribadiScreen extends GetView<ProfileController> {
                             ? null
                             : controller.saveProfile,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF8833E6),
+                          backgroundColor: const Color(0xFF4E2A84),
                           foregroundColor: Colors.white,
                           disabledBackgroundColor:
                               const Color(0xFFC9A8EB),
@@ -189,9 +189,9 @@ class InformasiPribadiScreen extends GetView<ProfileController> {
                             ? null
                             : controller.changePassword,
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF8833E6),
+                          foregroundColor: const Color(0xFF4E2A84),
                           side: const BorderSide(
-                            color: Color(0xFF8833E6),
+                            color: Color(0xFF4E2A84),
                           ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(13),
@@ -202,7 +202,7 @@ class InformasiPribadiScreen extends GetView<ProfileController> {
                                 width: 20,
                                 height: 20,
                                 child: CircularProgressIndicator(
-                                  color: Color(0xFF8833E6),
+                                  color: Color(0xFF4E2A84),
                                   strokeWidth: 2,
                                 ),
                               )
@@ -261,7 +261,7 @@ class InformasiPribadiScreen extends GetView<ProfileController> {
         prefixIcon: Icon(
           icon,
           size: 19,
-          color: const Color(0xFF8833E6),
+          color: const Color(0xFF4E2A84),
         ),
         filled: true,
         fillColor:
@@ -281,7 +281,7 @@ class InformasiPribadiScreen extends GetView<ProfileController> {
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(13),
           borderSide: const BorderSide(
-            color: Color(0xFF8833E6),
+            color: Color(0xFF4E2A84),
             width: 1.3,
           ),
         ),

@@ -314,7 +314,7 @@ class RegisterScreen extends StatelessWidget {
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w600,
-                                        color: Color(0xFF6B5DE8),
+                                        color: Color(0xFF4E2A84),
                                       ),
                                     ),
                                   ),
@@ -485,7 +485,7 @@ class RegisterScreen extends StatelessWidget {
                                       child: const Text(
                                         'Masuk',
                                         style: TextStyle(
-                                          color: Color(0xFF6B5DE8),
+                                          color: Color(0xFF4E2A84),
                                           fontWeight: FontWeight.bold,
                                           fontSize: 13,
                                         ),

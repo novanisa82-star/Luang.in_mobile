@@ -19,34 +19,34 @@ class ProfileScreen extends StatelessWidget {
         : Get.put(ProfileController());
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F8FB),
+      backgroundColor: const Color(0xFFFAF9FC),
       body: SafeArea(
         child: RefreshIndicator(
-          color: const Color(0xFF8833E6),
+          color: const Color(0xFF4E2A84),
           onRefresh: controller.loadProfile,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(
               parent: ClampingScrollPhysics(),
             ),
-            padding: const EdgeInsets.fromLTRB(20, 22, 20, 35),
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 35),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
                   'Profil',
                   style: TextStyle(
-                    fontSize: 25,
+                    fontSize: 23,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.5,
-                    color: Color(0xFF252238),
+                    color: Color(0xFF181622),
                   ),
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: 4),
                 const Text(
-                  'Atur akun dan preferensi kamu.',
-                  style: TextStyle(fontSize: 13, color: Color(0xFF898697)),
+                  'Atur akun dan kelengkapan data dirimu.',
+                  style: TextStyle(fontSize: 12.5, color: Color(0xFF6E6A7C)),
                 ),
-                const SizedBox(height: 25),
+                const SizedBox(height: 18),
 
                 Obx(() {
                   final photoUrl = controller.photoUrl;
@@ -55,8 +55,8 @@ class ProfileScreen extends StatelessWidget {
                     padding: const EdgeInsets.all(15),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(19),
-                      border: Border.all(color: const Color(0xFFEDEBF2)),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: const Color(0xFFEAE7F0)),
                     ),
                     child: Row(
                       children: [
@@ -65,8 +65,8 @@ class ProfileScreen extends StatelessWidget {
                           child: Stack(
                             children: [
                               CircleAvatar(
-                                radius: 29,
-                                backgroundColor: const Color(0xFFEFE5FF),
+                                radius: 28,
+                                backgroundColor: const Color(0xFFF3EFFA),
                                 backgroundImage: photoUrl != null
                                     ? NetworkImage(photoUrl)
                                     : null,
@@ -74,7 +74,7 @@ class ProfileScreen extends StatelessWidget {
                                     ? Text(
                                         controller.initials,
                                         style: const TextStyle(
-                                          color: Color(0xFF8833E6),
+                                          color: Color(0xFF4E2A84),
                                           fontSize: 18,
                                           fontWeight: FontWeight.w800,
                                         ),
@@ -88,7 +88,7 @@ class ProfileScreen extends StatelessWidget {
                                   width: 21,
                                   height: 21,
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF8833E6),
+                                    color: const Color(0xFF4E2A84),
                                     shape: BoxShape.circle,
                                     border: Border.all(
                                       color: Colors.white,
@@ -175,13 +175,98 @@ class ProfileScreen extends StatelessWidget {
                     padding: EdgeInsets.only(top: 12),
                     child: LinearProgressIndicator(
                       minHeight: 2,
-                      color: Color(0xFF8833E6),
-                      backgroundColor: Color(0xFFEFE5FF),
+                      color: Color(0xFF4E2A84),
+                      backgroundColor: Color(0xFFF3EFFA),
                     ),
                   );
                 }),
 
-                const SizedBox(height: 27),
+                const SizedBox(height: 14),
+
+                // Kelengkapan Profil Progress Card
+                Obx(() {
+                  int filled = 0;
+                  if (controller.userName.value.trim().isNotEmpty) filled++;
+                  if (controller.userEmail.value.trim().isNotEmpty) filled++;
+                  if (controller.userWhatsapp.value.trim().isNotEmpty) filled++;
+                  if (controller.userDomisili.value.trim().isNotEmpty) filled++;
+                  if (controller.photoUrl != null) filled++;
+                  final ktpOk = controller.statusVerifikasiKtp.value
+                          .toLowerCase() ==
+                      'terverifikasi';
+                  if (ktpOk) filled++;
+                  final ratio = filled / 6.0;
+                  final percent = (ratio * 100).round();
+
+                  return Container(
+                    padding: const EdgeInsets.all(15),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: const Color(0xFFEAE7F0)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Profil $percent% Lengkap',
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w800,
+                                color: Color(0xFF181622),
+                              ),
+                            ),
+                            GestureDetector(
+                              onTap: () {
+                                Get.to(
+                                  () => ktpOk
+                                      ? const InformasiPribadiScreen()
+                                      : const VerifikasiKtpScreen(),
+                                  transition: Transition.rightToLeft,
+                                );
+                              },
+                              child: const Text(
+                                'Lengkapi',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF4E2A84),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: LinearProgressIndicator(
+                            value: ratio,
+                            minHeight: 6,
+                            backgroundColor: const Color(0xFFF3EFFA),
+                            valueColor: const AlwaysStoppedAnimation<Color>(
+                              Color(0xFF4E2A84),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          ktpOk
+                              ? 'Identitas sudah terverifikasi dan siap melamar.'
+                              : 'Lengkapi data diri dan verifikasi KTP untuk kepercayaan mitra.',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: Color(0xFF6E6A7C),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
+
+                const SizedBox(height: 22),
                 _sectionTitle('Akun'),
                 const SizedBox(height: 11),
 
@@ -349,7 +434,7 @@ class ProfileScreen extends StatelessWidget {
         color: const Color(0xFFF3EBFF),
         borderRadius: BorderRadius.circular(11),
       ),
-      child: Icon(icon, size: 18, color: const Color(0xFF8833E6)),
+      child: Icon(icon, size: 18, color: const Color(0xFF4E2A84)),
     );
   }
 
@@ -358,7 +443,7 @@ class ProfileScreen extends StatelessWidget {
     required String title,
     required String subtitle,
     required VoidCallback onTap,
-    Color color = const Color(0xFF8833E6),
+    Color color = const Color(0xFF4E2A84),
     bool last = false,
   }) {
     return InkWell(

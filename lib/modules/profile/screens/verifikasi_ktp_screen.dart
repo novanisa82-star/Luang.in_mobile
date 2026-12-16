@@ -54,7 +54,7 @@ class VerifikasiKtpScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF3ECFF),
+                  color: const Color(0xFFF3EFFA),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: const Color(0xFFE4D4FF)),
                 ),
@@ -121,7 +121,7 @@ class VerifikasiKtpScreen extends StatelessWidget {
                             size: 20,
                           ),
                           filled: true,
-                          fillColor: const Color(0xFFF8F7FC),
+                          fillColor: const Color(0xFFFAF9FC),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
                             borderSide: const BorderSide(
@@ -297,7 +297,7 @@ class VerifikasiKtpScreen extends StatelessWidget {
         width: double.infinity,
         height: 175,
         decoration: BoxDecoration(
-          color: const Color(0xFFF8F7FC),
+          color: const Color(0xFFFAF9FC),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: path != null

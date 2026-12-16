@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get/get.dart';
@@ -19,6 +20,12 @@ import 'package:luang_in/utils/pallete_color.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  try {
+    await Firebase.initializeApp();
+  } catch (e) {
+    debugPrint('⚠️ [FIREBASE] Gagal inisialisasi Firebase: $e');
+  }
 
   // Load environment variables dari file .env
   try {

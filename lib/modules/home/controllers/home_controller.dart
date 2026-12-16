@@ -82,7 +82,7 @@ class HomeController extends GetxController {
         'kategori_usaha': p.kategoriUsaha,
         'tag': p.durasi,
         'tagColor': PalleteColor.primaryPurple,
-        'tagBg': const Color(0xFFEFE7FE),
+        'tagBg': const Color(0xFFF3EFFA),
         'price': _formatRupiah(upahAngka),
         'priceValue': upahAngka,
         'unit': p.durasi,

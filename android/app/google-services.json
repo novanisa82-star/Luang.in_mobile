@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "264994462422",
+    "project_id": "luang-in",
+    "storage_bucket": "luang-in.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:264994462422:android:4726d8b65670b95f5f4777",
+        "android_client_info": {
+          "package_name": "com.example.luang_in"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "264994462422-dkmv393jdv6hm7fs15ddl0unj1trh779.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBguZ85bDsnD3GR897pnJg8M6Hz8uQJFbM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "264994462422-dkmv393jdv6hm7fs15ddl0unj1trh779.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
