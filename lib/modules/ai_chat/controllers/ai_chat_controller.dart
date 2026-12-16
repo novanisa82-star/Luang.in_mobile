@@ -274,10 +274,11 @@ class AiChatController extends GetxController {
           isUser: false,
           text:
               'Halo! Saya Asisten AI Luang.In 🤖✨\n\n'
-              'Saya siap membantu Anda mencocokkan keahlian dengan lowongan kerja luang di sekitar Anda (radius 10 km).\n\n'
-              '💡 Cara Penggunaan:\n'
-              '• Ketuk tombol klip kertas (📎) untuk melampirkan Dokumen CV (PDF/Word) atau Foto CV.\n'
-              '• Jika bukan berkas CV, kami tetap akan membantu menampilkan lowongan kerja terbuka terdekat.',
+              'Saya siap membantu mencocokkan keahlian CV Anda dengan lowongan kerja aktif di sekitar Anda (radius 10 km).\n\n'
+              '💡 Panduan Unggah CV:\n'
+              '• Ketuk tombol klip kertas (📎) untuk melampirkan CV dalam format PDF atau Word (.docx).\n'
+              '• Pastikan ukuran file maksimal 2 MB (disarankan 1–3 halaman CV yang ringkas agar hasil analisis akurat).\n'
+              '• Atau langsung ketik pertanyaan seputar lowongan yang Anda cari.',
         ),
       );
     }
@@ -345,6 +346,13 @@ class AiChatController extends GetxController {
         final file = files.first;
         if (file.path != null) {
           final fileSize = file.lengthSync() ?? (await file.length());
+          if (fileSize > 2 * 1024 * 1024) {
+            AppSnackbar.warning(
+              'Ukuran File Terlalu Besar',
+              'Pilih file CV PDF atau Word (.docx) dengan ukuran maksimal 2 MB.',
+            );
+            return;
+          }
           selectedAttachmentPath.value = file.path;
           selectedAttachmentName.value = file.name;
           selectedAttachmentSize.value = fileSize;
