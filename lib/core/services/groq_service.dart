@@ -57,15 +57,19 @@ class GroqService {
     final userContent = StringBuffer();
 
     if (documentText != null && documentText.trim().isNotEmpty) {
+      final trimmedDoc = documentText.trim();
+      final safeDoc = trimmedDoc.length > 4500
+          ? '${trimmedDoc.substring(0, 4500)}\n...[teks dokumen dipotong agar tidak melebihi batas analisis]'
+          : trimmedDoc;
       userContent.writeln(
-        'Berikut adalah isi berkas dokumen CV / Resume saya:\n'
-        '--- AWAL DOKUMEN CV ---\n'
-        '$documentText\n'
-        '--- AKHIR DOKUMEN CV ---\n',
+        'Berikut adalah isi berkas dokumen yang diunggah pengguna:\n'
+        '--- AWAL DOKUMEN ---\n'
+        '$safeDoc\n'
+        '--- AKHIR DOKUMEN ---\n',
       );
     } else if (base64Image != null && base64Image.isNotEmpty) {
-      userContent.writeln(
-        '[Foto berkas CV/Resume terlampir]\n',
+      throw Exception(
+        'Pemindaian gambar/foto belum didukung. Silakan unggah CV dalam format PDF atau Word (.docx).',
       );
     }
 
@@ -89,7 +93,10 @@ class GroqService {
       final errStr = e.toString().toLowerCase();
       if ((errStr.contains('does not exist') ||
               errStr.contains('not have access') ||
-              errStr.contains('404')) &&
+              errStr.contains('404') ||
+              errStr.contains('too large') ||
+              errStr.contains('rate_limit') ||
+              errStr.contains('tokens per minute')) &&
           GroqConfig.fallbackTextModel != GroqConfig.textModel) {
         debugPrint(
           '⚠️ Model ${GroqConfig.textModel} gagal, mencoba fallback ke ${GroqConfig.fallbackTextModel}...',
@@ -163,15 +170,23 @@ class GroqService {
 
       if (response.statusCode == 401) {
         throw Exception(
-          'API Key Groq di file .env tidak valid atau sudah kedaluwarsa. Periksa kembali nilai GROQ_API_KEY di file .env.',
+          'Layanan Asisten AI sedang tidak tersedia sementara (konfigurasi kunci API).',
+        );
+      } else if (response.statusCode == 413 ||
+          errorMsg.toLowerCase().contains('too large') ||
+          errorMsg.toLowerCase().contains('tokens per minute')) {
+        throw Exception(
+          'Dokumen terlalu besar atau panjang untuk dianalisis sekaligus. Gunakan file CV ringkas (maksimal 2–3 halaman PDF/Word).',
         );
       } else if (response.statusCode == 429) {
         throw Exception(
-          'Batas kuota harian/menit Groq tercapai. Silakan tunggu sebentar dan coba lagi.',
+          'Asisten AI sedang menerima banyak permintaan. Silakan tunggu beberapa detik lalu coba lagi.',
         );
       }
 
-      throw Exception(errorMsg);
+      throw Exception(
+        'Maaf, Asisten AI belum dapat memproses permintaan saat ini. Silakan coba lagi beberapa saat.',
+      );
     } catch (e) {
       if (e is Exception) rethrow;
       throw Exception(
@@ -194,7 +209,7 @@ class GroqService {
         'Saat ini belum ada data lowongan aktif yang dimuat dari server.',
       );
     } else {
-      for (final job in availableJobs) {
+      for (final job in availableJobs.take(15)) {
         String distanceStr = '';
         if (userLatitude != null &&
             userLongitude != null &&
@@ -215,9 +230,12 @@ class GroqService {
           }
         }
 
+        final shortDesc = job.deskripsi.length > 140
+            ? '${job.deskripsi.substring(0, 140)}...'
+            : job.deskripsi;
         jobBuffer.writeln(
           '- ID: ${job.id} | Judul: ${job.judul} | PT/Usaha: ${job.namaPt} | '
-          'Upah: ${job.upah} | Durasi: ${job.durasi}$distanceStr | Deskripsi: ${job.deskripsi}',
+          'Upah: ${job.upah} | Durasi: ${job.durasi}$distanceStr | Deskripsi: $shortDesc',
         );
       }
     }
@@ -245,10 +263,10 @@ Periksa teks berkas atau lampiran yang dikirimkan oleh pengguna:
   - Sarankan pengguna untuk mengunggah dokumen CV asli agar keahliannya dapat dianalisis dengan akurat.
   - Namun demikian, untuk tetap membantu, beritahukan bahwa Anda telah menampilkan pilihan lowongan kerja terbuka terdekat (dalam radius 10 km / lowongan terdekat) pada kartu rekomendasi di bawah ini!
 • JIKA DOKUMEN ADALAH CV / RESUME KERJA YANG SAH:
-  - Sebutkan 1 kalimat ringkas mengenai keahlian utama pengguna.
-  - Cocokkan dengan lowongan di Luang.In, PRIORITASKAN lowongan yang berada DALAM RADIUS 10 KM dari pengguna.
-  - Jika ada yang cocok, sebutkan singkat dan arahkan untuk melihat kartu lowongan di bawah.
-  - Jika belum ada yang cocok persis, sampaikan dengan sopan bahwa posisi yang persis sama belum ada, tetapi sarankan untuk mengecek alternatif lowongan terdekat yang sedang aktif pada kartu di bawah.
+  - BACA DAN SEBUTKAN keahlian ASLI yang benar-benar tertulis di dalam isi teks CV tersebut (misalnya jika CV berisi UI/UX Design, Figma, Admin, Kasir, dll — sebutkan sesuai isi CV, DILARANG KERAS mengarang keahlian dari daftar lowongan seperti menyebut Flutter jika tidak ada di CV!).
+  - Bandingkan keahlian asli di CV dengan daftar lowongan di Luang.In (prioritaskan radius 10 km).
+  - Jika ada lowongan yang benar-benar cocok bidangnya, sebutkan singkat dan arahkan ke kartu lowongan di bawah.
+  - Jika TIDAK ADA lowongan yang sesuai bidang CV tersebut, sampaikan dengan JUJUR bahwa saat ini belum ada lowongan yang cocok dengan keahlian di CV Anda, namun alternatif lowongan terdekat tetap ditampilkan di kartu di bawah.
 
 DAFTAR LOWONGAN PEKERJAAN TERBUKA DI LUANG.IN:
 $jobBuffer

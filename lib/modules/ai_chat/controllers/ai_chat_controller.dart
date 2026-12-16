@@ -421,28 +421,38 @@ class AiChatController extends GetxController {
       String? mimeType;
       String? documentText;
 
-      // Persiapan data lampiran
-      if (attachmentPath != null) {
-        final file = File(attachmentPath);
-
-        if (attachmentType == ChatAttachmentType.image) {
-          final bytes = await file.readAsBytes();
-          base64Image = base64Encode(bytes);
-          final ext = attachmentName?.split('.').last.toLowerCase() ?? 'jpeg';
-          mimeType = ext == 'png' ? 'image/png' : 'image/jpeg';
-        } else if (attachmentType == ChatAttachmentType.document) {
-          documentText = await DocumentHelper.extractTextFromFile(file);
+      // Jika lampiran berupa gambar/foto (mis. QRIS atau foto CV), beritahu dengan jelas tanpa menebak-nebak
+      if (attachmentType == ChatAttachmentType.image) {
+        final index = messages.indexWhere((m) => m.id == aiLoadingId);
+        if (index != -1) {
+          messages[index] = AiMessage(
+            id: aiLoadingId,
+            isUser: false,
+            text:
+                'Saat ini pemindaian foto/gambar belum didukung karena sistem hanya dapat membaca teks dari berkas PDF atau Word (.docx).\n\n'
+                'Silakan unggah CV Anda dalam format PDF atau Word (.docx) agar keahlian dan pengalaman Anda dapat dianalisis secara akurat.',
+          );
+          await _saveChatHistory();
         }
+        return;
       }
 
-      // Siapkan riwayat percakapan untuk konteks Groq
+      // Persiapan data lampiran dokumen
+      if (attachmentPath != null && attachmentType == ChatAttachmentType.document) {
+        final file = File(attachmentPath);
+        documentText = await DocumentHelper.extractTextFromFile(file);
+      }
+
+      // Saat mengunggah dokumen baru, jangan campurkan riwayat chat lama agar analisis fokus ke dokumen ini
       final history = <Map<String, String>>[];
-      for (final msg in messages.take(messages.length - 2)) {
-        if (!msg.isLoading) {
-          history.add({
-            'role': msg.isUser ? 'user' : 'assistant',
-            'content': msg.text,
-          });
+      if (documentText == null) {
+        for (final msg in messages.take(messages.length - 2)) {
+          if (!msg.isLoading && !msg.text.startsWith('❌')) {
+            history.add({
+              'role': msg.isUser ? 'user' : 'assistant',
+              'content': msg.text,
+            });
+          }
         }
       }
 
