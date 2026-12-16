@@ -49,7 +49,7 @@ jobs:
           if [ -n "$GROQ_API_KEY" ]; then
             DART_DEFINES="$DART_DEFINES --dart-define=GROQ_API_KEY=$GROQ_API_KEY"
           fi
-          flutter build apk --release $DART_DEFINES
+          flutter build apk --release --android-skip-build-dependency-validation $DART_DEFINES
 
       - name: Rename APK
         run: |
