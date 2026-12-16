@@ -86,29 +86,34 @@ class GroqService {
       'content': userContent.toString(),
     });
 
-    // Coba request dengan model utama, lalu fallback jika terjadi kendala model
-    try {
-      return await _executeRequest(apiKey, GroqConfig.textModel, messages);
-    } catch (e) {
-      final errStr = e.toString().toLowerCase();
-      if ((errStr.contains('does not exist') ||
-              errStr.contains('not have access') ||
-              errStr.contains('404') ||
-              errStr.contains('too large') ||
-              errStr.contains('rate_limit') ||
-              errStr.contains('tokens per minute')) &&
-          GroqConfig.fallbackTextModel != GroqConfig.textModel) {
-        debugPrint(
-          '⚠️ Model ${GroqConfig.textModel} gagal, mencoba fallback ke ${GroqConfig.fallbackTextModel}...',
-        );
-        return await _executeRequest(
-          apiKey,
-          GroqConfig.fallbackTextModel,
-          messages,
-        );
+    // Coba request dengan model utama, lalu fallback beruntun jika terjadi kendala model/kuota
+    final modelsToTry = <String>[
+      GroqConfig.textModel,
+      GroqConfig.fallbackTextModel,
+      'qwen/qwen3.8-27b',
+    ];
+
+    Object? lastError;
+    for (final model in modelsToTry.toSet()) {
+      try {
+        return await _executeRequest(apiKey, model, messages);
+      } catch (e) {
+        lastError = e;
+        final errStr = e.toString().toLowerCase();
+        final shouldFallback = errStr.contains('does not exist') ||
+            errStr.contains('not have access') ||
+            errStr.contains('404') ||
+            errStr.contains('terlalu besar') ||
+            errStr.contains('banyak permintaan') ||
+            errStr.contains('too large') ||
+            errStr.contains('rate_limit') ||
+            errStr.contains('tokens per minute');
+        if (!shouldFallback) rethrow;
+        debugPrint('⚠️ Model $model gagal ($e), mencoba model cadangan...');
       }
-      rethrow;
     }
+    throw lastError ??
+        Exception('Maaf, Asisten AI sedang sibuk. Silakan coba lagi sebentar.');
   }
 
   Future<Map<String, dynamic>> _executeRequest(
@@ -265,20 +270,20 @@ Periksa teks berkas atau lampiran yang dikirimkan oleh pengguna:
 • JIKA DOKUMEN ADALAH CV / RESUME KERJA YANG SAH:
   - BACA DAN SEBUTKAN keahlian ASLI yang benar-benar tertulis di dalam isi teks CV tersebut (misalnya jika CV berisi UI/UX Design, Figma, Admin, Kasir, dll — sebutkan sesuai isi CV, DILARANG KERAS mengarang keahlian dari daftar lowongan seperti menyebut Flutter jika tidak ada di CV!).
   - Bandingkan keahlian asli di CV dengan daftar lowongan di Luang.In (prioritaskan radius 10 km).
-  - Jika ada lowongan yang benar-benar cocok bidangnya, sebutkan singkat dan arahkan ke kartu lowongan di bawah.
-  - Jika TIDAK ADA lowongan yang sesuai bidang CV tersebut, sampaikan dengan JUJUR bahwa saat ini belum ada lowongan yang cocok dengan keahlian di CV Anda, namun alternatif lowongan terdekat tetap ditampilkan di kartu di bawah.
+  - HANYA rekomendasikan lowongan yang bidang/keahliannya BENAR-BENAR COCOK dengan CV tersebut.
+  - Jika TIDAK ADA lowongan yang cocok bidangnya, katakan dengan JUJUR bahwa saat ini belum ada lowongan yang sesuai dengan keahlian di CV Anda, dan jangan paksa mencocokkan ke bidang lain.
 
 DAFTAR LOWONGAN PEKERJAAN TERBUKA DI LUANG.IN:
 $jobBuffer
 
 KETENTUAN WAJIB TAG REKOMENDASI DI AKHIR BALASAN:
 Di baris paling akhir balasan Anda, Anda WAJIB mencantumkan tag:
-[RECOMMENDED_JOBS: id1, id2, id3, id4, id5]
+[RECOMMENDED_JOBS: id1, id2, ...] atau [RECOMMENDED_JOBS: NONE]
 
 Ketentuan Tag:
-• WAJIB MENAMPILKAN TEPAT 5 ID LOWONGAN!
-• Utamakan ID lowongan yang berada DALAM RADIUS 10 KM dan cocok dengan minat/keahlian pengguna.
-• Jika tidak ada yang cocok atau dokumen bukan CV, TETAP masukkan 5 ID lowongan aktif terdekat dari daftar di atas sebagai rekomendasi agar kartu tetap muncul di aplikasi.
+• Masukkan HANYA ID lowongan yang benar-benar cocok dengan isi CV / permintaan pengguna (maksimal 5 ID, prioritaskan radius 10 km).
+• Jika sedang menganalisis CV dan TIDAK ADA satu pun lowongan di daftar yang sesuai bidang CV tersebut, wajib tulis: [RECOMMENDED_JOBS: NONE]
+• Jika pengguna hanya bertanya umum ("carikan loker" tanpa syarat khusus), masukkan maksimal 5 ID lowongan terdekat.
 • Hanya gunakan angka ID yang ada di daftar lowongan terbuka di atas.
 ''';
   }
@@ -306,7 +311,7 @@ Ketentuan Tag:
     var cleaned = text
         .replaceAll(
           RegExp(
-            r'\[(?:RECOMMENDED_JOBS|JOB_RECOMMENDATION):\s*[0-9,\s]+\]',
+            r'\[(?:RECOMMENDED_JOBS|JOB_RECOMMENDATION):\s*(?:[0-9,\s]+|NONE)\]',
             caseSensitive: false,
           ),
           '',

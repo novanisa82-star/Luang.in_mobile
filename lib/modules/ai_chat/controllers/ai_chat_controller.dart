@@ -493,9 +493,9 @@ class AiChatController extends GetxController {
       final rawRecommendedJobIds =
           result['recommended_job_ids'] as List<int>? ?? [];
 
-      // Pastikan selalu ada 5 rekomendasi lowongan pekerjaan yang ditampilkan
+      // Jika bukan sedang scan dokumen, isi cadangan lowongan terdekat; jika scan CV, tampilkan yang benar-benar cocok saja
       final List<int> finalJobIds = List<int>.from(rawRecommendedJobIds);
-      if (sortedJobs.isNotEmpty) {
+      if (documentText == null && finalJobIds.isEmpty && sortedJobs.isNotEmpty) {
         for (final job in sortedJobs) {
           if (finalJobIds.length >= 5) break;
           if (!finalJobIds.contains(job.id)) {
