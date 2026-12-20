@@ -40,6 +40,22 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Restore debug keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 kosong. Build dihentikan supaya SHA-1 tidak acak."
+            exit 1
+          fi
+          KS_PATH="$RUNNER_TEMP/debug.keystore"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$KS_PATH"
+          mkdir -p ~/.android
+          cp "$KS_PATH" ~/.android/debug.keystore
+          echo "DEBUG_KEYSTORE_PATH=$KS_PATH" >> "$GITHUB_ENV"
+          echo "Keystore restored. SHA1:"
+          keytool -list -v -keystore "$KS_PATH" -alias androiddebugkey -storepass android -keypass android | grep "SHA1:"
+
       - name: Build Android APK (Release)
         env:
           API_BASE_URL: ${{ secrets.API_BASE_URL }}
@@ -53,6 +69,21 @@ jobs:
             DART_DEFINES="$DART_DEFINES --dart-define=GROQ_API_KEY=$GROQ_API_KEY"
           fi
           flutter build apk --release $DART_DEFINES
+
+      - name: Cek SHA-1 APK vs Firebase
+        env:
+          # SHA-1 yang terdaftar di Firebase (huruf kecil, tanpa titik dua)
+          EXPECTED_SHA1: "4bf8bd936228e86e78322b2d4dfef80dad89036c 8d31430a8808ee13bd22f73effa51ccc971281ea"
+        run: |
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n1)
+          ACTUAL=$("$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep "SHA-1 digest" | head -n1 | awk '{print $NF}' | tr 'A-Z' 'a-z')
+          echo "SHA-1 APK      : $ACTUAL"
+          echo "SHA-1 Firebase : $EXPECTED_SHA1"
+          if echo "$EXPECTED_SHA1" | grep -qw "$ACTUAL"; then
+            echo "✅ SHA-1 cocok dengan Firebase, login seharusnya aman."
+          else
+            echo "::warning::❌ SHA-1 APK TIDAK terdaftar di Firebase. Login akan gagal. Cek secret ANDROID_KEYSTORE_BASE64."
+          fi
 
       - name: Rename APK
         run: |
