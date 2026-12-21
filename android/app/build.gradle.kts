@@ -42,6 +42,10 @@ android {
         release {
             // Signing with the debug keys so SHA-1 tetap sama dengan yang di Firebase.
             signingConfig = signingConfigs.getByName("debug")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 }
