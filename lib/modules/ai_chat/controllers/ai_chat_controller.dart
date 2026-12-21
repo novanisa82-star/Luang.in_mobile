@@ -201,11 +201,21 @@ class AiChatController extends GetxController {
       final places = await placemarkFromCoordinates(pos.latitude, pos.longitude);
       if (places.isNotEmpty) {
         final place = places.first;
-        userLocationName.value = place.subAdministrativeArea?.isNotEmpty == true
-            ? place.subAdministrativeArea!
-            : place.locality?.isNotEmpty == true
-                ? place.locality!
-                : place.administrativeArea ?? 'Lokasi saat ini';
+        final subLoc = place.subLocality?.trim() ?? '';
+        final loc = place.locality?.trim() ?? '';
+        final subAdmin = place.subAdministrativeArea?.trim() ?? '';
+        final admin = place.administrativeArea?.trim() ?? '';
+
+        final parts = <String>[];
+        if (subLoc.isNotEmpty) parts.add(subLoc);
+        if (loc.isNotEmpty && loc.toLowerCase() != subLoc.toLowerCase()) {
+          parts.add(loc);
+        }
+        if (parts.isEmpty && subAdmin.isNotEmpty) parts.add(subAdmin);
+        if (parts.isEmpty && admin.isNotEmpty) parts.add(admin);
+
+        userLocationName.value =
+            parts.isNotEmpty ? parts.join(', ') : 'Lokasi saat ini';
       } else {
         userLocationName.value = 'Lokasi ditemukan';
       }

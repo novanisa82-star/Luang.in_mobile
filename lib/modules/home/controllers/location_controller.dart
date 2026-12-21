@@ -41,7 +41,7 @@ class LocationController extends GetxController {
 
       final position = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.medium,
+          accuracy: LocationAccuracy.high,
           timeLimit: Duration(seconds: 20),
         ),
       );
@@ -60,16 +60,7 @@ class LocationController extends GetxController {
       );
 
       if (places.isNotEmpty) {
-        final place = places.first;
-
-        locationName.value =
-            place.subAdministrativeArea?.isNotEmpty == true
-                ? place.subAdministrativeArea!
-                : place.locality?.isNotEmpty == true
-                    ? place.locality!
-                    : place.administrativeArea?.isNotEmpty == true
-                        ? place.administrativeArea!
-                        : 'Lokasi ditemukan';
+        locationName.value = _formatPlacemark(places.first);
       } else {
         locationName.value = 'Lokasi ditemukan';
       }
@@ -79,5 +70,22 @@ class LocationController extends GetxController {
     } finally {
       isLoading.value = false;
     }
+  }
+
+  String _formatPlacemark(Placemark place) {
+    final subLoc = place.subLocality?.trim() ?? '';
+    final loc = place.locality?.trim() ?? '';
+    final subAdmin = place.subAdministrativeArea?.trim() ?? '';
+    final admin = place.administrativeArea?.trim() ?? '';
+
+    final parts = <String>[];
+    if (subLoc.isNotEmpty) parts.add(subLoc);
+    if (loc.isNotEmpty && loc.toLowerCase() != subLoc.toLowerCase()) {
+      parts.add(loc);
+    }
+    if (parts.isEmpty && subAdmin.isNotEmpty) parts.add(subAdmin);
+    if (parts.isEmpty && admin.isNotEmpty) parts.add(admin);
+
+    return parts.isNotEmpty ? parts.join(', ') : 'Lokasi ditemukan';
   }
 }
