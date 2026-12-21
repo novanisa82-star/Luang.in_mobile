@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:archive/archive.dart';
 import 'package:flutter/foundation.dart';
+import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart';
 import 'package:xml/xml.dart';
 
@@ -123,6 +124,27 @@ class DocumentHelper {
     } catch (e) {
       debugPrint('⚠️ [DOCX EXTRACT ERROR] $e');
       return 'Gagal mengekstrak isi dokumen Word (.docx): $e';
+    }
+  }
+
+  /// Ekstraksi teks dari foto/gambar CV (JPG/PNG) menggunakan ML Kit OCR
+  static Future<String> extractTextFromImage(File file) async {
+    final textRecognizer = TextRecognizer(script: TextRecognitionScript.latin);
+    try {
+      final inputImage = InputImage.fromFile(file);
+      final recognizedText = await textRecognizer.processImage(inputImage);
+      final cleanText = recognizedText.text.trim();
+      if (cleanText.isNotEmpty) {
+        debugPrint(
+          '✅ [IMAGE OCR SUCCESS] Berhasil membaca ${cleanText.length} karakter dari gambar.',
+        );
+      }
+      return cleanText;
+    } catch (e) {
+      debugPrint('⚠️ [IMAGE OCR ERROR] $e');
+      return '';
+    } finally {
+      await textRecognizer.close();
     }
   }
 }

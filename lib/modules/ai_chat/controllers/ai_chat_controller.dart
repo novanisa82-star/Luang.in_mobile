@@ -286,8 +286,8 @@ class AiChatController extends GetxController {
               'Halo! Saya Asisten AI Luang.In 🤖✨\n\n'
               'Saya siap membantu mencocokkan keahlian CV Anda dengan lowongan kerja aktif di sekitar Anda (radius 10 km).\n\n'
               '💡 Panduan Unggah CV:\n'
-              '• Ketuk tombol klip kertas (📎) untuk melampirkan CV dalam format PDF atau Word (.docx).\n'
-              '• Pastikan ukuran file maksimal 2 MB (disarankan 1–3 halaman CV yang ringkas agar hasil analisis akurat).\n'
+              '• Ketuk tombol klip kertas (📎) untuk melampirkan CV dalam format PDF, Word (.docx), atau Foto (JPG/PNG).\n'
+              '• Pastikan ukuran file maksimal 2 MB dan tulisan terlihat jelas agar hasil analisis akurat.\n'
               '• Atau langsung ketik pertanyaan seputar lowongan yang Anda cari.',
         ),
       );
@@ -439,26 +439,29 @@ class AiChatController extends GetxController {
       String? mimeType;
       String? documentText;
 
-      // Jika lampiran berupa gambar/foto (mis. QRIS atau foto CV), beritahu dengan jelas tanpa menebak-nebak
-      if (attachmentType == ChatAttachmentType.image) {
-        final index = messages.indexWhere((m) => m.id == aiLoadingId);
-        if (index != -1) {
-          messages[index] = AiMessage(
-            id: aiLoadingId,
-            isUser: false,
-            text:
-                'Saat ini pemindaian foto/gambar belum didukung karena sistem hanya dapat membaca teks dari berkas PDF atau Word (.docx).\n\n'
-                'Silakan unggah CV Anda dalam format PDF atau Word (.docx) agar keahlian dan pengalaman Anda dapat dianalisis secara akurat.',
-          );
-          await _saveChatHistory();
-        }
-        return;
-      }
-
-      // Persiapan data lampiran dokumen
-      if (attachmentPath != null && attachmentType == ChatAttachmentType.document) {
+      // Persiapan data lampiran (gambar JPG/PNG via OCR atau dokumen PDF/Word)
+      if (attachmentPath != null) {
         final file = File(attachmentPath);
-        documentText = await DocumentHelper.extractTextFromFile(file);
+
+        if (attachmentType == ChatAttachmentType.image) {
+          final extracted = await DocumentHelper.extractTextFromImage(file);
+          if (extracted.isEmpty) {
+            final index = messages.indexWhere((m) => m.id == aiLoadingId);
+            if (index != -1) {
+              messages[index] = AiMessage(
+                id: aiLoadingId,
+                isUser: false,
+                text:
+                    'Maaf, tidak ada teks CV yang dapat terbaca dari gambar tersebut. Pastikan foto CV (JPG/PNG) terlihat jelas, tidak buram, dan berisi tulisan yang dapat dibaca.',
+              );
+              await _saveChatHistory();
+            }
+            return;
+          }
+          documentText = extracted;
+        } else if (attachmentType == ChatAttachmentType.document) {
+          documentText = await DocumentHelper.extractTextFromFile(file);
+        }
       }
 
       // Saat mengunggah dokumen baru, jangan campurkan riwayat chat lama agar analisis fokus ke dokumen ini
